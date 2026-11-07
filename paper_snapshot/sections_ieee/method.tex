@@ -11,7 +11,7 @@
 Our method has three parts with separate roles (Fig.~\ref{fig:overview}).
 The play policy, X-VLA conditioned on a latent plan $z$, generates the executed actions, and a trajectory decoder predicts the end-effector path of each candidate $z$ only to score it (Sec.~\ref{sec:habit}).
 World models predict the robot's visual features, and their surprise, read at object hypotheses proposed by an object prior, updates a belief over which object is the target (Sec.~\ref{sec:belief}).
-Expected free energy scores the candidate plans under this belief and decides whether the robot should first stop and look (Sec.~\ref{sec:efe},~\ref{sec:look}).
+An EFE-based score rates the candidate plans under this belief and decides whether the robot should first stop and look (Sec.~\ref{sec:efe},~\ref{sec:look}).
 At every re-selection, the robot updates the belief, samples and refines candidate plans, compares the best plan with looking, and executes the plan for 10 steps or looks.
 
 \subsection{Problem setting}
@@ -52,7 +52,7 @@ The precision $\gamma_{m,s}$ says how much to trust camera $m$ when the arm is s
 Rather than setting it by hand, we fit $k$ and the four precisions on 20 calibration episodes per scene family, disjoint from evaluation, by maximizing the log posterior of the hypothesis at the moved object, which the simulator provides as the only label.
 The fit tells the robot which sensor to trust: $\gamma{=}0.032$ and $0.056$ for the still third-person and wrist cameras, $0.010$ for the moving third-person camera, and \emph{zero} for the moving wrist camera, whose view changes so much by itself that it carries no evidence about the world.
 
-\subsection{Expected free energy over play plans}
+\subsection{An EFE-based score for play plans}
 \label{sec:efe}
 Given the belief, the robot chooses among the habit's plans: we sample $N{=}16$ plans from the prior (the 8 component means and 8 samples) and decode each into a trajectory.
 With the preferred outcome ``the end-effector reaches $p_g$'', a Gaussian of width $\sigma_p{=}\SI{5}{cm}$, the EFE of plan $z$ under the belief is
@@ -64,10 +64,9 @@ G(z \mid q) = &-\log \sum_g q(g)\, e^{-\min_k \|\hat x_k(z) - p_g\|^2 / 2\sigma_
 \label{eq:efe_belief}
 \end{equation}
 a risk term plus a habit term ($\lambda{=}0.02$).
-We use Eq.~\eqref{eq:efe_belief} as an approximate plan score derived from the EFE of active inference \cite{friston2017processtheory}, not as the full EFE.
-If the preferred outcome is the belief-weighted mixture $\tilde p(x) \propto \sum_g q(g)\, e^{-\|x - p_g\|^2/2\sigma_p^2}$ and the decoder's closest approach is taken as a point prediction of the outcome, the risk, the negative log preference of the predicted outcome, is the first term up to a constant, unlike the expected squared distance under $q$.
-The prior over plans plays the role of the habit.
-As a modeling assumption, we give plans no epistemic value and assign it to the look alone (Sec.~\ref{sec:look}): plans barely change what the third-person camera sees, and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}).
+With $s_g(z) = e^{-\min_k \|\hat x_k(z) - p_g\|^2 / 2\sigma_p^2}$, the fit of the trajectory's closest approach to target $g$, the first term is the negative log of the belief-weighted fit $\sum_g q(g) s_g(z)$, and the second regularizes toward the prior.
+This is an approximate plan score motivated by the EFE of active inference \cite{friston2017processtheory}, not the full EFE: the first term plays the role of the risk and, unlike an expected cost under $q$, favors plans that fit one likely target well; the prior plays the role of the habit.
+As a modeling assumption, we give plans no epistemic value and assign it to the look alone (Sec.~\ref{sec:look}): plans barely change what the third-person camera sees, and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}). Below, ``the EFE'' refers to this score and its two-step form.
 
 \textbf{Plan inference.}
 Because the prior proposes plans toward the object configurations seen in play, none of them may reach an object that has been displaced.

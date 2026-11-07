@@ -3,10 +3,10 @@ When a person nudges one of two identical bowls, the nudge says which bowl is me
 We propose a method by which a robot with a fixed transport task infers from its own prediction errors which object to carry, without language, rewards or reinforcement learning.
 A play policy learned from unlabeled demonstrations proposes habitual plans.
 A world model of the robot's visual features detects, as surprise, the change that the robot did not cause, and accumulates it into a belief over which object is the target.
-Expected free energy, whose preferred outcome is to reach that object, selects among the habit's plans and, when the belief is uncertain, decides to stop and look, an observation action that leaves the objects unchanged.
+A score based on expected free energy, whose preferred outcome is to reach that object, selects among the habit's plans and, when the belief is uncertain, decides to stop and look, an observation action that leaves the objects unchanged.
 In simulated tabletop scenes, selection by surprise raises success over the habit from $0.31$ to $0.52$ and cuts the wrong-object rate by a factor of three, outperforming goal selection by pixel differences or a vision-language model.
 When the object creeps by only \SI{2}{cm} while the robot itself moves, stopping to look halves the wrong-object rate, and comparing the held views with the start view removes the need to know when the event happened.
-Here, simple rules for when to look do as well as expected free energy.
+Here, simple rules for when to look do as well as this score.
 \end{abstract}
 
 \begin{IEEEkeywords}

@@ -34,7 +34,7 @@ We use the same mechanism with a different score, an EFE under a belief inferred
 
 \textbf{Active inference in robotics.}
 Active inference selects actions that minimize EFE \cite{friston2015active,friston2017processtheory}; see \cite{lanillos2021aifsurvey} for robotics.
-GLean \cite{matsumoto2020glean} and Han et al.\ \cite{han2024habits} combine a habitual prior with goal-directed inference in recurrent networks, and recent systems select actions by EFE over hierarchical world models \cite{fujii2025hierarchicalaif} or diffusion-policy candidates \cite{yokozawa2025aifdiffusion}.
+GLean \cite{matsumoto2020glean} and Han et al.\ \cite{han2024habits} combine a habitual prior with goal-directed inference in recurrent networks, and recent systems apply EFE to hierarchical world models \cite{fujii2025hierarchicalaif} or diffusion-policy candidates \cite{yokozawa2025aifdiffusion}.
 We adopt the division into habit and goal-directed selection and a two-step truncation of the recursive EFE of sophisticated inference \cite{friston2021sophisticated}, but the preferred outcome refers to an object inferred from surprise, the habit is a VLA-scale play prior, and information is sought by an action that, unlike the viewpoint changes of active vision~\cite{vandemaele2021activevision}, consists in \emph{not} moving.
 
 \textbf{Prediction error, self and other.}
@@ -43,5 +43,4 @@ We use the same signal, the error that the robot's own motion does not explain, 
 
 \textbf{Goals from human actions.}
 Humans can convey goals by physical correction \cite{bajcsy2017phri} or sketches \cite{sundaresan2024rtsketch}.
-Closest to our setting, event-driven assistance~\cite{liu2026eventdriven,liu2026proactive} lets a pretrained VLM infer the task from snapshots before and after a completed human action and executes action primitives.
-Our robot needs no VLM and no completed event: the evidence comes from a world model trained on play and accumulates while the event is slow and the robot moves. VLMs remain weak at subtle changes between images \cite{kim2026subtlebench}.
+Closest to our setting, event-driven assistance~\cite{liu2026eventdriven,liu2026proactive} lets a pretrained VLM infer the task from snapshots before and after a completed human action, although VLMs remain weak at subtle image changes \cite{kim2026subtlebench}; our evidence comes from a world model trained on play and accumulates while the event is slow and the robot moves.

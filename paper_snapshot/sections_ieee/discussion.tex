@@ -6,17 +6,17 @@ The target object was never given: it was inferred from the robot's own predicti
 This is consistent with, though our experiments do not test, a developmental route \cite{asada2009cognitive} in which a robot first acquires a habitual repertoire through play and then becomes goal-directed by attending to what it cannot predict.
 
 \textbf{Self-motion and information seeking.}
-Separating self-caused from external change did not require the command-conditioned prediction of forward-model accounts \cite{wolpert1995internal,blakemore1998tickle}; it required knowing when each sensor is informative, and holding still so that the change caused by its own motion is suppressed; the informative observation had to be \emph{created}, which required a model of the robot's own perception.
-In our conditions, its value lay in making the observation rather than in timing it: the EFE declined to look at moderate confidence, where acting could commit the robot to the wrong object.
-For a developing agent, this suggests that the hard part of information seeking may be weighing an observation against an irreversible commitment, which a two-step look-ahead omits.
+Separating self-caused from external change did not require the command-conditioned prediction of forward-model accounts \cite{wolpert1995internal,blakemore1998tickle} but knowing when each sensor is informative and holding still: the informative observation had to be \emph{created}, which required a model of the robot's own perception.
+In our conditions, its value lay in making the observation rather than in timing it: the EFE declined to look at moderate confidence.
+Our score rates how close the hand comes, not how hard it is to recover from grasping the wrong object, and may thus underrate that commitment; how a developing agent learns to weigh an observation against it is an open question for future work on contact and curiosity.
 
 \textbf{Relation to predictive-processing robotics.}
-Recurrent models infer latent intentions by minimizing prediction error \cite{tani2016exploring,matsumoto2020glean,ohata2020agency}; our system instead splits the work among a play policy, world models and the EFE, so that the target can come from an event, a goal image or an instruction without retraining, but the robot is limited to the habit's motions.
+Recurrent models infer latent intentions by minimizing prediction error \cite{tani2016exploring,matsumoto2020glean,ohata2020agency}; our modular system takes the target from an event, a goal image or an instruction without retraining, but is limited to the habit's motions.
 
 \textbf{Limitations.}
 All experiments are in simulation, with one displaced object. The task and the receptacle are fixed and only the target object is inferred, and the form of the preference, ``reach the source of surprise'', is designed; richer change-defined goals such as ``undo what was done'' would need a richer outcome model.
 The look is hand-designed, its timing by the EFE did not beat simple rules, and the WM is trained per scene family.
 
 \section{Conclusion}
-We proposed a method by which a language-free play policy acts on the object a person moved, without rewards, reinforcement learning or language: expected free energy selects the policy's plans with a preference whose target is inferred from world-model surprise.
+We proposed a method by which a language-free play policy acts on the object a person moved, without rewards, reinforcement learning or language: an EFE-based score selects the policy's plans with a preference whose target is inferred from world-model surprise.
 For slow events, accumulating that surprise into a belief and stopping to look halves the wrong-object rate, and start-view evidence makes the event time needless.

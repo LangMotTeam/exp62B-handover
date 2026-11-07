@@ -10,7 +10,7 @@ In our experiments, a 7B vision-language model (VLM) finds the moved object in o
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/qualitative.pdf}
-\caption{A person pushes the milk carton (red circle in b); nobody tells the robot which object to carry. (c,d) Surprise concentrates on it in both cameras. (e) The 16 plans of the play policy (white), the source of surprise $\pstar$ (star) and the plan selected by expected free energy (cyan). (f,g) The robot delivers the pushed object; (h) the habit delivers the other one.}
+\caption{A person pushes the milk carton (red circle in b); nobody tells the robot which object to carry. (c,d) Surprise concentrates on it in both cameras. (e) The 16 plans of the play policy (white), the source of surprise $\pstar$ (star) and the plan selected by the EFE-based score (cyan). (f,g) The robot delivers the pushed object; (h) the habit delivers the other one.}
 \label{fig:teaser}
 \end{figure}
 
@@ -22,9 +22,8 @@ We study this question in a deliberately narrow setting: the transport task and 
 We propose a method that does so by combining learning from play with active inference (Figs.~\ref{fig:teaser} and~\ref{fig:overview}).
 First, a play policy \cite{lynch2019playlmp}, trained on unlabeled demonstrations, supplies a repertoire of habitual plans that are competent but undirected.
 Second, world models of the robot's visual features predict how the view will change; where the prediction fails in a way that the robot's own motion does not explain, the surprise is accumulated into a belief over which object is the target.
-Third, following active inference \cite{friston2015active,friston2017processtheory} and the distinction between habitual and goal-directed control \cite{daw2005uncertainty,matsumoto2020glean}, a goal-directed process selects among the habit's plans by minimizing expected free energy (EFE), with the preferred outcome ``the hand reaches the object the belief points to''.
+Third, following active inference \cite{friston2015active,friston2017processtheory} and the distinction between habitual and goal-directed control \cite{daw2005uncertainty,matsumoto2020glean}, a goal-directed process selects among the habit's plans by minimizing a score based on expected free energy (EFE), with the preferred outcome ``the hand reaches the object the belief points to''.
 The form of this preference is designed, but the object it refers to is inferred from the robot's own predictions.
-The point is that the target stays uncertain after the event: the belief, not a point estimate, enters the EFE, and the robot can resolve it by looking.
 
 Events are not always abrupt, however.
 When an object creeps by \SI{2}{cm} while the robot itself is moving, the robot's own motion masks the change, and the robot must trade off acting on its current belief against first resolving its uncertainty.

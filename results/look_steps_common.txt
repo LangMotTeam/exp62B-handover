@@ -1,0 +1,4 @@
+sp sched: both succeeded n=490 steps full 135.5 vs sched 141.9, diff mean 6.3 (median 0); where full skipped: n=124 diff 31.5; where full looked: diff -2.2
+sp thr: both succeeded n=492 steps full 135.4 vs thr 137.8, diff mean 2.4 (median 0); where full skipped: n=125 diff 20.7; where full looked: diff -3.8
+ob sched: both succeeded n=393 steps full 176.5 vs sched 180.1, diff mean 3.5 (median 0); where full skipped: n=85 diff 27.9; where full looked: diff -3.2
+ob thr: both succeeded n=387 steps full 176.3 vs thr 176.2, diff mean -0.1 (median 0); where full skipped: n=87 diff -0.2; where full looked: diff -0.1

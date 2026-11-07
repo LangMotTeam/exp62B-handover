@@ -6,7 +6,7 @@
   - ユーザは 8 ページまで使う意向です。
 - 正本: Overleaf `https://git.overleaf.com/6ad7e34bd72db1d3c7fa1238`。手元の clone は `~/overleaf_exp62B` です。
   - push の前に必ず pull する。
-  - 最新の commit は `1368630`（内部査読 3 への対応: 式 2 を EFE に基づく近似的な評価として導出、開始画面の証拠は経験的なスコア、いつ見るかの結論を条件に限定、過信の主張を較正の集計に置き換え、題の変更）。
+  - 最新の commit は Overleaf の最新（内部査読 4 への対応まで、11/07）。式 2 は「信念で重み付けた軌道の適合度の負の対数 + 事前分布の正則化」= EFE に基づく近似的な評価。英語版は最終ページに 14 行、日本語版は 10 行の余白（Overleaf のビルドとの差に備える）。
 - ファイル:
   - 英語版: `main_ieee.tex` + `sections_ieee/{abstract,introduction,related,method,experiments,discussion}.tex`
   - 日本語版: `main_ieee_ja.tex` + `sections_ieee_ja/`

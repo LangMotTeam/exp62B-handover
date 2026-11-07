@@ -45,7 +45,7 @@
 \node[learned, minimum width=2.3cm, minimum height=1.15cm] (prior) at (1.35,1.3) {\ovt{Play prior}{play の事前分布}\\[-1pt] $p(z \mid o_t, s_t)$\\[-1pt] {\scriptsize \ovt{(the habit)}{（習慣）}}};
 \node[img] (plans) at (4.6,1.3) {\includegraphics[width=1.9cm]{figures/overview/ov_plans.png}};
 \node[ovcap, below=1mm of plans] {\ovt{candidate plans $\hat x_{1:W}(z)$}{計画の候補 $\hat x_{1:W}(z)$}};
-\node[sel, minimum width=4.5cm, minimum height=1.4cm, inner sep=4pt] (efe) at (8.6,1.3) {\ovt{Expected free energy}{期待自由エネルギー}\\[2pt] $G(z \mid q) = \text{risk}_q(z) - \lambda \log p(z)$\\[2pt] {\scriptsize \ovt{miss the target under $q$ \;+\; habit}{$q$ の下で対象を外す \;+\; 習慣}}};
+\node[sel, minimum width=4.5cm, minimum height=1.4cm, inner sep=4pt] (efe) at (8.6,1.3) {\ovt{EFE-based score}{EFE に基づく評価}\\[2pt] $G(z \mid q) = \text{risk}_q(z) - \lambda \log p(z)$\\[2pt] {\scriptsize \ovt{miss the target under $q$ \;+\; habit}{$q$ の下で対象を外す \;+\; 習慣}}};
 \node[img] (selimg) at (13.0,1.3) {\includegraphics[width=1.9cm]{figures/overview/ov_select.png}};
 \node[ovcap, below=1mm of selimg] {\ovt{selected $z^\star$ ($t$=50); $\star$ = $\pstar$}{選んだ $z^\star$（$t$=50）、$\star$ = $\pstar$}};
 \node[learned, minimum width=2.0cm, minimum height=1.15cm] (pol) at (16.3,1.3) {\ovt{Play policy}{play 方策}\\[-1pt] {\scriptsize (X-VLA)}\\[-1pt] {\scriptsize \ovt{runs 10 steps}{10 ステップ実行}}};
@@ -72,6 +72,6 @@
   \draw[panel, fill=green!2] (0,-1.2) rectangle (18.0,3.0);
 \end{scope}
 \node[ptitle] at (0,7.3) {\ovt{(a) What moved? Surprise becomes a belief over targets}{(a) 何が動いたか: 驚きを対象物についての信念にする}};
-\node[ptitle] at (0,3.0) {\ovt{(b) Act: the habit proposes, expected free energy selects}{(b) 行動: 習慣が提案し、期待自由エネルギーが選ぶ}};
+\node[ptitle] at (0,3.0) {\ovt{(b) Act: the habit proposes, an EFE-based score selects}{(b) 行動: 習慣が提案し、EFE に基づく評価が選ぶ}};
 \node[ptitle] at (12.8,7.3) {\ovt{(c) Seek information: stop and look}{(c) 情報を求める: 止まって見る}};
 \end{tikzpicture}
