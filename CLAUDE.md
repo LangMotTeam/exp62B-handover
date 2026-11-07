@@ -1,6 +1,7 @@
 # exp62B 引き継ぎ — Claude への指示
 
-このレポジトリは eiplL の実験 62B を別の PC で続けるためのものです。
+このレポジトリは eiplL の実験 62B を引き継ぐためのものです。
+新しい PC では、62B を元にした新しい研究を始めます。62B の方策の重みは新しい PC には無く、62B の評価は回し直せません。
 元の PC（assimilation2）で 2026-10-11〜11-07 に Claude と進めた研究を引き継ぎます。
 作業を始める前に、この文書と `docs/02_paper.md`・`docs/06_todo.md` を読んでください。
 
@@ -49,7 +50,7 @@
   - 経緯の詳細は `experiments/config/README.md` の「実験62B」節（7226 行目〜）にあります。とても長いので `grep` で読んでください。
   - eiplL の環境の注意は eiplL の `CLAUDE.md` にあります。`pip install -e .` をしない、torch は GPU に合わせる、など。
 - **パスの前提**: スクリプトは `~/work/outputs/...` の配置を前提にしています。WM・物の候補・ckpt の場所は `exp62B_efe.py` の 57〜68 行に書かれています。`tools/install_artifacts.sh` がこの配置を作ります。
-- **重み**: 方策 3 シードと特徴の符号化器は git に入っていません。`docs/03_setup.md` を見てください。md5 は `artifacts/ckpt_md5.txt` にあります。
+- **重み**: 方策 3 シードと特徴の符号化器は git に入っておらず、新しい PC へも移していません（ユーザの判断、2026-11-07）。置き場所の記録は `docs/03_setup.md`、md5 は `artifacts/ckpt_md5.txt` にあります。新しい研究で必要になったら、ユーザに相談してください。
 
 ## 作業の流れ
 

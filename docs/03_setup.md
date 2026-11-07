@@ -80,7 +80,10 @@ bash ~/work/exp62B_handover/tools/install_artifacts.sh
 
 `ds_meta.pkl` には numpy の版の問題があります。aloha では numpy 2 用に変換した物を使い、元の物は `ds_meta.np2.pkl` として残しています。読めないときは、`sys.modules` に `numpy._core` の別名を入れて読み直してください。
 
-## 5. 方策の重み（git に入っていない、各 3.4 GB）
+## 5. 方策の重み（git に入っていない、各 3.4 GB、新しい PC へは移さない）
+
+2026-11-07 のユーザの判断で、新しい PC へは移しません。新しい PC では 62B を元にした新しい研究を始めるためです。
+以下は、必要になったときのための記録です。
 
 | 用途 | ckpt（`~/work/outputs/train/policies.XVLA/` の下） |
 |---|---|

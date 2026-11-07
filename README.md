@@ -1,6 +1,7 @@
 # exp62B 引き継ぎ: 世界モデルの驚きを目標にする言語なし play 方策
 
-eiplL の実験 62B（テーマ B）の研究を、別の PC で続けるためのレポジトリです。
+eiplL の実験 62B（テーマ B）の研究を引き継ぐためのレポジトリです。
+新しい PC では、この実験を元にした**新しい研究**を始めます（2026-11-07 ユーザ）。62B の方策の重みは新しい PC へ移しません。
 コードの本体は `LangMotTeam/eiplL` の main にあります。このレポジトリには次の物を入れています。
 
 - 研究と論文の今の状態
@@ -66,11 +67,8 @@ git clone https://git.overleaf.com/6ad7e34bd72db1d3c7fa1238 ~/overleaf_exp62B   
 bash ~/work/exp62B_handover/tools/install_artifacts.sh    # WM などを ~/work/outputs/ へ置く
 ```
 
-方策の重み（各 3.4 GB × 4）は git に入れていません。次のサーバにあります。
-
-- 研究室サーバ: `nii1`、`aloha`、`nii0`（nii0 にはシード 2 がありません）
-- 元の PC: `assimilation2`
-
-運び方は `docs/03_setup.md` に書いています。
+方策の重み（各 3.4 GB × 4）は git に入れておらず、新しい PC へも移しません（ユーザの判断）。
+62B の評価をそのまま回し直すことは、新しい PC ではできません。重みの置き場所は `docs/03_setup.md` に記録しています。
+このレポジトリの生の結果（`results/`）があれば、論文の数値の集計や検定はやり直せます。
 
 Claude で続けるときは、まず `CLAUDE.md` を読ませてください。

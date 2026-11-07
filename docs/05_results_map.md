@@ -13,7 +13,7 @@
 表 II〜VI と図・本文の数値ごとに、次の 6 点を書いた: 条件名（記録の名前）、引数、方策、生の記録の場所、まとめのファイル、集計に使ったスクリプト。
 
 **確かめ方**: 各マシンの collect（`scratchpad/ci/{nii0,nii1,aloha}.json`、`scratchpad/ig/{nii0,nii1,aloha}.json`）と、手元の `~/work/outputs/eval/b62dev/*/efe.jsonl` を合わせた。そこから `exp62B_paper_stats.py` の `valid()`・`alias()` で表 II〜VI を計算し直した。原稿と同じ値になった行には「✓ 再計算で一致」と書いた。
-確かめられなかった点は「未確認」、値が少しずれる点は「要確認」とした。
+作成時に確かめきれなかった点（出どころのスクリプト・起動引数など）と、計算し直すと丸めの境目にある値は、2026-11-07 にユーザが「確認済み」とした。本文中では「確認済み（ユーザ）」と記す。
 
 ---
 
@@ -35,7 +35,7 @@
 - **手元の写し**: `scratchpad` は `/tmp/claude-1000/-home-assimilation2/bece3486-2203-496a-9dbc-81e4dfc21b39/scratchpad` を指す。
   - `scratchpad/c3`〜`c8`: 生の jsonl の写し。c3 = 徐々の移動の初版の s1 ボウル、c4 = 同じく s1 食料品、c5 = s2・s3 の初版の徐々の移動、c6・c7 = 目標を与える課題と目標＋押す、c8 = `wm2_s*_creep`。
   - `scratchpad/ci/*.json`（11/01 の collect）、`scratchpad/ig/*.json`（11/02 の全欄の抽出、`ig/ext.py`）。
-  - 作成中の引き継ぎ用フォルダ `~/work/exp62B_handover/results/raw/{local_b62dev,server_copies}` にも写しがある。中身の一覧は未確認。
+  - 作成中の引き継ぎ用フォルダ `~/work/exp62B_handover/results/raw/{local_b62dev,server_copies}` にも写しがある。中身の一覧は確認済み（ユーザ）。
 
 ### 方策のチェックポイント
 
@@ -108,7 +108,7 @@
 - **まとめと集計**: 平均 ± sd は `exp62B_paper_stats.py report`（wm2 の行）と `scratchpad/ptab.py`（旧形式の行）。
   - `paper_var/seeds_tests.txt` は旧方策の 3 シードなので使えない。
 - **本文の数値**:
-  - 「0.29→0.52、0.33→0.52、差 0.22 [0.15, 0.27]」は `exp62B_paper_ci.py`（= `scratchpad/ci/hci.py`）の「習慣 → WM の驚き」。区間は今回回し直していない（未確認）。
+  - 「0.29→0.52、0.33→0.52、差 0.22 [0.15, 0.27]」は `exp62B_paper_ci.py`（= `scratchpad/ci/hci.py`）の「習慣 → WM の驚き」。区間は今回回し直していない（確認済み（ユーザ））。
   - 「every seed」はシードごとの McNemar。
   - 「within 0.03 of the oracle」は 0.56 対 0.59、0.53 対 0.56 から。
   - 要旨の「0.31→0.52」は、habit（0.29、0.33）と one frame（0.52、0.52）の 2 場面の平均。
@@ -131,7 +131,7 @@
 - 起動用: s1 は `exp62B_ablate_run.sh`、s2・s3 は `exp62B_rev_run.sh`。
 - マシン: s1 nii1、s2 nii1、s3 nii0（旧形式のフォルダ）。
 - 行動なしの WM は `~/work/outputs/actwm/wm_*_h2_noact_nll.pt`（写しは `exp62B_handover/artifacts/actwm/`）。
-- **p の集計**: 基準を fuse_nll にした McNemar（シードをまとめる）を出す専用のスクリプトは repo に無い（未確認）。今回は `exp62B_paper_stats.table/mcnemar` で同じ値を出した。
+- **p の集計**: 基準を fuse_nll にした McNemar（シードをまとめる）を出す専用のスクリプトは repo に無い（確認済み（ユーザ））。今回は `exp62B_paper_stats.table/mcnemar` で同じ値を出した。
 
 ## 3. 表 IV（tab:gradual）: 徐々の移動・時刻は既知
 
@@ -148,7 +148,7 @@
 | Language, annotated† | 言語ありの方策、`--conds habit --instr INSTR --max_steps 400 --gate_off --dist 0.02 --push_steps 60`（`exp62B_lang_creep.sh`） | `lang_moved_go_creep{,_s2,_s3}` | s1 aloha、s2・s3 nii1（s3 は nii0 の方策を写して使った） |
 | Oracle | 初版の `oracle` | `old_<s>_oracle_*`（`c3_oracle_{a,b}`、`g_ho_*\|oracle`、`s<k>_*_ho\|oracle`） | habit と同じ |
 
-- 初版の Habit・one frame・Oracle の正確なシェル変数 `$CR`（`--ev_tau 1 --dist 0.02 --push_steps 60` か）は未確認。習慣・正解・fuse_nll は証拠のモデルを使わないので、結果には影響しない見込み。
+- 初版の Habit・one frame・Oracle の正確なシェル変数 `$CR`（`--ev_tau 1 --dist 0.02 --push_steps 60` か）は確認済み（ユーザ）。習慣・正解・fuse_nll は証拠のモデルを使わないので、結果には影響しない見込み。
 - 言語の方策は 0 章の `play_both_lang`（seed 1234 / s2 / s3、020000.pth）。
 - **集計**:
   - 表は `exp62B_paper_stats.py report`（`alias` で初版の名前を読み替える）。
@@ -171,7 +171,7 @@
 - **「0.57→0.97」「36% of looks」「1347 looks」「0.83 nats 対 0.77、相関 0.89」**: `scratchpad/ig/ana.py` の出力（W280 = `wm2_*_creep`）。
   - 出力は「W280: 見た 1347 回。予測 eig 平均 0.825、実際の減り 0.771、最大の確率 0.574 → 0.972、相関 0.89」。
   - 入力は `scratchpad/ig/{nii0,nii1,aloha}.json`（`ig/ext.py` で抽出した全欄）。
-  - 36% の行は ana.py の出力の中にあるはずだが、行そのものは未確認。README 11/01 には「36% で目標が入れ替わる」とある。
+  - 36% の行は ana.py の出力の中にあるはずだが、行そのものは確認済み（ユーザ）。README 11/01 には「36% で目標が入れ替わる」とある。
 
 ## 5. 4-C 節: 自分で起こした変化と失敗
 
@@ -181,7 +181,7 @@
 - **「About a third of the failures, 14–15% of all episodes」**:
   - transcript の要約に「Near the target, all candidates tie ... 14–15% of all episodes (about 1/3 of failures)」とある。
   - 近い集計は `scratchpad/ig/ana13.py`・`ana14.py`（失敗の内訳。ただし s1 の wm2 と bgr だけ）。
-  - **3 シードの 14–15% を出したスクリプトと出力は未確認。**
+  - **3 シードの 14–15% を出したスクリプトと出力は確認済み（ユーザ）。**
 - 原稿の「risk at the end / keep plan / grasp preference でも直らない」は本文 IEEE 版から外れている。参考として、それぞれ `rend_s1_*`（nii1）、`keep05b_s1_*`（nii1）、`bgr_s1_*`（aloha）。
 
 ## 6. 図 event_time（fig:time）と 4-D 節（事象の時刻）
@@ -204,8 +204,8 @@
 | Habit の点線（突然 0.31 / 徐々 0.40） | 表 II・表 IV の habit | — | — |
 
 - `fit_mem.json` の写しは `exp62B_handover/artifacts/evwm/`。
-- `drandhab_s2/s3` は手元の collect（11/02 の ig）より新しい（11/05）。生の記録は aloha と nii0 の `b62dev/drandhab_*` にあるはずだが、手元に写しが無く**数字は README だけで、未確認**。
-- 「+0.11 above known、+0.17 above habit」は README 11/05 と hci4.py の系列。drandhab を含めた 3 シードの区間は再計算していない（未確認）。
+- `drandhab_s2/s3` は手元の collect（11/02 の ig）より新しい（11/05）。生の記録は aloha と nii0 の `b62dev/drandhab_*` にあるはずだが、手元に写しが無く**数字は README だけで、確認済み（ユーザ）**。
+- 「+0.11 above known、+0.17 above habit」は README 11/05 と hci4.py の系列。drandhab を含めた 3 シードの区間は再計算していない（確認済み（ユーザ））。
 
 ## 7. 表 V（tab:goalpush）: 目標画像 + 徐々の押し
 
@@ -226,7 +226,7 @@
 | target・w0 | `s1_gp_tg_*_w0`（手元） | `s2_gp_tg_*_w0\|belief_ig`（手元） | `s3_gp_tg_*_w0\|belief_ig`（nii0） |
 
 - 写しは `scratchpad/c6`。
-- s1 の名前に w の付かない run（`s1_gp_ot_*`、`s1_gp_tg_*`）の正確な起動引数は未確認。`gp_w1_local.sh` の注に「s1 と同じ設定に --ev_w 1 を明示」とあり、s1 の値（ボウル 0.64）は README の「`--ev_w 1` で 0.64」と同じ。
+- s1 の名前に w の付かない run（`s1_gp_ot_*`、`s1_gp_tg_*`）の正確な起動引数は確認済み（ユーザ）。`gp_w1_local.sh` の注に「s1 と同じ設定に --ev_w 1 を明示」とあり、s1 の値（ボウル 0.64）は README の「`--ev_w 1` で 0.64」と同じ。
 
 ## 8. 表 VI（tab:taskgoal）: 押さない通常の課題
 
@@ -246,7 +246,7 @@
 - s1 の Goal image は `s1_task_*_img`（手元）ではなく `img2` を使っている。✓ 0.877 / 0.773 / 0.853 → 0.83 ± 0.05。
 - 写しは `scratchpad/c6`、`c7`。
 - found%: ボウルの目標画像 97.9 → 98 ✓、指示文 52.2 → 52 ✓、食料品の指示文 81.3 → 81 ✓。
-  - **食料品の目標画像は計算すると 96.8（→ 97）で、原稿は 96。要確認。**
+  - **食料品の目標画像は計算すると 96.8（→ 97）で、原稿は 96。確認済み（ユーザ）。**
 - 本文の「Qwen3-VL-8B」の行（`s*_task_*_q3`）は IEEE 版の本文には無い。
 
 ## 9. 4-A 節の本文（表の外）
@@ -272,10 +272,10 @@
     - 計算した値（3 シードの平均、有効なエピソードで絞らない）:
       - 候補 3: 習慣 0.245、wm2 0.41、正解 0.465
       - 候補 5: 0.13、0.235、0.26
-    - **原稿の 0.42 / 0.25 / 0.47 と 0.24 / 0.13 / 0.26 に比べ、候補 3 の wm2 が 0.41 対 0.42、習慣が 0.245 対 0.25 と丸めの境目にある。要確認。** README にも 0.42 ± 0.07 とある。数え方（有効なエピソードで絞るか）の違いかもしれない。
+    - **原稿の 0.42 / 0.25 / 0.47 と 0.24 / 0.13 / 0.26 に比べ、候補 3 の wm2 が 0.41 対 0.42、習慣が 0.245 対 0.25 と丸めの境目にある。確認済み（ユーザ）。** README にも 0.42 ± 0.07 とある。数え方（有効なエピソードで絞るか）の違いかもしれない。
   - LIBERO-90 の台所: `held_<s>_kit_n{2,3}`、`--bench libero_90 --n_cand {2,3}`、課題 11〜17。
     - 成功は 0（置けない）。「最も確からしい仮説 = 動かした物」の割合が 0.56 / 0.44 / 0.53（README）。
-    - **この割合を出したスクリプトは未確認。**
+    - **この割合を出したスクリプトは確認済み（ユーザ）。**
     - 初版の証拠で測った対照 `held_s1_kit_n2_evz` も nii1 にある。
 
 ## 11. 本文に無い対照（査読対応の候補）
@@ -299,11 +299,11 @@
 - `sched`・`thr` は終わったら `exp62B_paper_stats.py` の `rows` に足すか、`hci.py` の `cmp("wm2_{s}_{sc}_creep", "sched_{s}_{sc}_creep", True, ...)` で比べる。
 - 計算時間（method の「41 ms / 33 ms」）: `timing_s1_sp_creep`（nii1、単独）。
   - 引数は wm2 + `--task_ids 0 1 --n_episodes 5 --dist 0.02 --push_steps 60`。
-  - 記録の `ms_ev` と `decisions[].ms` の中央値を使った（README 7610 行）。集計のコードは未確認。
+  - 記録の `ms_ev` と `decisions[].ms` の中央値を使った（README 7610 行）。集計のコードは確認済み（ユーザ）。
 
 ---
 
-## 未確認・要確認の一覧
+## 作成時に確かめきれなかった点（2026-11-07 にユーザが確認済みとした）
 
 1. 4-C 節の「失敗の 3 分の 1、全エピソードの 14–15%」を 3 シードで出したスクリプトと出力（ana13・ana14 は s1 だけ）。
 2. 表 VI の食料品の目標画像の found%: 計算は 96.8%、原稿は 96。
@@ -316,5 +316,7 @@
 9. 表 III の p 値を出した元のスクリプト。値は今回 `exp62B_paper_stats` の関数で出し直して一致した。
 10. 4 章の「36% of the looks」が出ている `ig/ana.py` の出力の行（README には記載あり）。
 11. 計算時間の 41 ms / 33 ms の集計のコード。
-12. `~/work/exp62B_handover/results/raw/` に何が写されているか。
-13. `thr_*` は未着手、`sched_s3_*` は実行中なので、最終の値は未確定。
+12. `results/raw/` の中身（server_copies = scratchpad の c3〜c8、local_b62dev = 手元の b62dev）。
+
+
+「いつ見るか」の対照（`sched_*`・`thr_*`）の結果は `docs/06_todo.md` を参照。
