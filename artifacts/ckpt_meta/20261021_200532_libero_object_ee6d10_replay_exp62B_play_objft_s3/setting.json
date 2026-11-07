@@ -1,0 +1,227 @@
+{
+    "output": "/home/assimilation/work/outputs/train",
+    "tag": "exp62B_play_objft_s3",
+    "amp": true,
+    "mp": false,
+    "seed": 3,
+    "total_steps": 10000,
+    "total_epochs": null,
+    "log_freq": 1,
+    "save_freq": 5000,
+    "save_epoch_freq": null,
+    "grad_clip_norm": 1.0,
+    "gradient_accumulation_freq": 16,
+    "ema_update_every": 1,
+    "normalize": "identity",
+    "action_angular_wrap": null,
+    "ckpt_path": "/home/assimilation/work/outputs/train/policies.XVLA/20261021_065248_libero_spatial_ee6d10_replay_exp62B_play_obj_s3/checkpoint/020000.pth",
+    "override_stats": null,
+    "save_train_state": false,
+    "resume_from": "",
+    "resume_rewarmup": 0,
+    "dataset": {
+        "repo_id": [
+            "local/libero_object_ee6d10_replay",
+            "local/exp62B_obj_moved_none_fps10",
+            "local/exp62B_obj_other_none_fps10",
+            "local/exp62B_moved_none_fps10",
+            "local/exp62B_moved_other_none_fps10"
+        ],
+        "num_workers": 6,
+        "batch_size": 2,
+        "pred_img_delta": 1,
+        "img_window": "future",
+        "augmentation": {
+            "hand_keys": [
+                "observation.images.wrist_image"
+            ],
+            "head_keys": [
+                "observation.images.image"
+            ],
+            "random_image_shuffle": false,
+            "geom_hand_cfg": null,
+            "geom_head_cfg": null,
+            "resize_cfg": {
+                "enable": true,
+                "size": [
+                    224,
+                    224
+                ],
+                "mode": "stretch"
+            },
+            "color_jitter_cfg": {
+                "brightness": 0.2,
+                "contrast": 0.2,
+                "saturation": 0.2,
+                "hue": 0.0
+            },
+            "gamma_cfg": {
+                "enable": false,
+                "min": 0.9,
+                "max": 1.1,
+                "p": 0.3
+            },
+            "gaussian_noise_cfg": {
+                "enable": false,
+                "std_min": 0.0,
+                "std_max": 0.02,
+                "p": 0.3
+            },
+            "random_erasing_cfg": {
+                "enable": false,
+                "p": 0.15,
+                "scale": [
+                    0.02,
+                    0.06
+                ],
+                "ratio": [
+                    0.5,
+                    2.0
+                ],
+                "value": "random"
+            }
+        }
+    },
+    "policy": {
+        "type": "policies.XVLA.modeling_vla",
+        "use_next_done": false,
+        "config": {
+            "image_types": [
+                "observation.images.image",
+                "observation.images.wrist_image"
+            ],
+            "image_size": 224,
+            "dec_params": {
+                "input_dim": 10,
+                "seq_len": 30
+            },
+            "enc_params": {
+                "state_dims": {
+                    "state": 10
+                }
+            },
+            "pretrained_path": "lerobot/xvla-base",
+            "domain_id": "libero",
+            "tokenizer_max_length": 50,
+            "action_mode": "ee6d",
+            "xvla_params": {
+                "dtype": "float32",
+                "num_denoising_steps": 10,
+                "freeze_vision_encoder": false,
+                "freeze_language_encoder": false,
+                "train_policy_transformer": true,
+                "train_soft_prompts": true
+            },
+            "pb_params": {
+                "pb_mode": "episode",
+                "pb_dim": 8,
+                "pb_init_std": 0.0,
+                "pb_lr_mult": 10.0,
+                "pb_no_weight_decay": true,
+                "pb_grad": "both",
+                "pb_dropout": 0.0,
+                "pb_l2": 0.0,
+                "inject": [
+                    "gate"
+                ],
+                "gate": {
+                    "rho": 0.2,
+                    "floor": 0.0,
+                    "tau_start": 1.0,
+                    "tau_end": 0.7,
+                    "budget_mode": "normalize",
+                    "anneal_calls": 160000,
+                    "gate_hidden": 256,
+                    "init_keep": 0.2,
+                    "latent_grid": 7,
+                    "offsets": [
+                        15,
+                        30
+                    ],
+                    "delta_scale": 10.0,
+                    "noise_fill": true,
+                    "gated_weight": 1.0,
+                    "budget_weight": 0.1,
+                    "wm_full_weight": 0.0,
+                    "wm_gated_weight": 0.0,
+                    "encoder_weight": 0.0,
+                    "wm_d_model": 384,
+                    "wm_depth": 4,
+                    "wm_heads": 6,
+                    "lag_noise": 0.0,
+                    "knot_interval": 0,
+                    "knot_max": 40,
+                    "knot_smooth": 1.0,
+                    "gated_language": "pb",
+                    "pb_tokens": 4,
+                    "variational": false,
+                    "pb_source": "play",
+                    "task_max": 64,
+                    "task_init_std": 0.3,
+                    "q_source": "pb",
+                    "full_language": "none",
+                    "play_window": 30,
+                    "play_mix": 8,
+                    "play_kl_weight": 0.01,
+                    "play_dec_weight": 1.0,
+                    "play_hold": 1,
+                    "play_hidden": 256
+                },
+                "pb_num": 3298
+            },
+            "wm_params": {
+                "enabled": false
+            }
+        },
+        "image_types": [
+            "observation.images.image",
+            "observation.images.wrist_image"
+        ],
+        "action_types": [
+            "action"
+        ],
+        "state_types": [
+            "observation.state"
+        ],
+        "horizons": {
+            "pred_horizon": 30,
+            "obs_horizon_state": 1,
+            "obs_horizon_image": 0,
+            "image_future_offsets": [
+                15,
+                30
+            ]
+        },
+        "compile": false
+    },
+    "optimizer": {
+        "method": "adamw8bit",
+        "parameters": {
+            "lr": 0.0001,
+            "weight_decay": 0.0,
+            "betas": [
+                0.9,
+                0.95
+            ]
+        },
+        "vlm_lr_mult": 0.1,
+        "soft_prompt_lr_mult": 0.1,
+        "freeze_steps": 1000,
+        "freeze_group_names": [
+            "vlm",
+            "other"
+        ],
+        "pb_heads_lr_mult": 1.0
+    },
+    "scheduler": {
+        "name": "constant_with_warmup",
+        "num_warmup_steps": 2000
+    },
+    "ema": {
+        "decay": 0.0
+    },
+    "spatial_vis": {},
+    "continual_pb": {},
+    "aug_lang": null,
+    "initial_pose": null
+}

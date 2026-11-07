@@ -1,0 +1,47 @@
+% 手法の概要図（TikZ）。main.tex で \usepackage{tikz} と \usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc} が要る。
+% 2026-10-23: 目標の出どころ（出来事・目標画像・指示文）から同じ考え q(g) へ、止めて見る動作と計画の推論を足した。
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=8mm, inner sep=3pt, fill=white},
+  learned/.style={box, fill=blue!6},
+  signal/.style={box, fill=orange!10},
+  sel/.style={box, fill=green!8, thick},
+  lbl/.style={font=\scriptsize\itshape, text=black!60},
+]
+% --- 目標の証拠（3 つの出どころ）---
+\node[box, minimum width=17mm] (obs) {Cameras $o_t$\\ + commands $a_{t-h:t}$};
+\node[learned, right=6mm of obs, minimum width=36mm] (wm) {Action-conditioned WM\\ surprise $S(c)$ \emph{(event)}};
+\node[box, above=4mm of obs, minimum width=17mm] (gimg) {Goal image};
+\node[signal, right=6mm of gimg, minimum width=36mm] (diff) {Feature difference\\ to the goal image};
+\node[box, below=4mm of obs, minimum width=17mm] (instr) {Instruction};
+\node[learned, right=6mm of instr, minimum width=36mm] (vlm) {VLM picks a\\ marked hypothesis};
+
+% --- 考え ---
+\node[signal, right=9mm of wm, minimum width=20mm, minimum height=14mm] (bel) {Belief $q(g)$\\ over goal\\ hypotheses};
+\node[learned, above=6mm of bel, minimum width=20mm, dashed] (aff) {Play-derived\\ object prior};
+
+% --- 習慣と選択 ---
+\node[learned, below=20mm of wm, minimum width=24mm] (prior) {Play prior $p(z \mid o_t, s_t)$\\ (habit, 8-comp.\ MoG)};
+\node[learned, right=6mm of prior, minimum width=16mm] (dec) {Plan decoder\\ $\hat{x}_{1:W}(z)$};
+\node[sel, right=8mm of dec, minimum width=24mm, minimum height=12mm] (efe) {$\arg\min$ over plans $z$\\ and \emph{look}:\\ $G(z \mid q)$, $G_{\text{look}}$};
+\node[learned, right=6mm of efe, minimum width=12mm] (pol) {Play policy\\ (VLA)};
+
+% --- 矢印 ---
+\draw[->] (obs) -- (wm);
+\draw[->] (gimg) -- (diff);
+\draw[->] (instr) -- (vlm);
+\draw[->] (wm) -- (bel);
+\draw[->] (diff.east) -- ++(3mm,0) |- ([yshift=3mm]bel.west);
+\draw[->] (vlm.east) -- ++(3mm,0) |- ([yshift=-3mm]bel.west);
+\draw[->, dashed] (aff) -- node[right, lbl]{hypotheses $g$} (bel);
+\draw[->] ([yshift=-2mm]obs.west) -- ++(-3mm,0) |- (prior.west);
+\draw[->] (prior) -- node[above, lbl]{16 $z$} (dec);
+\draw[->] (dec) -- (efe);
+\draw[->] (bel.south) -- ++(0,-5mm) -| node[pos=0.25, below, lbl]{risk under $q$ (Eq.~\ref{eq:efe_belief})} (efe.north);
+\draw[->] (efe.south west) to[bend left=35] node[below, lbl]{plan inference $\nabla_z G$} (dec.south east);
+\draw[->] (prior.south) -- ++(0,-9mm) -| node[pos=0.25, below, lbl]{habit $-\lambda\log p(z)$} ([xshift=6mm]efe.south);
+\draw[->] (efe) -- node[above, lbl]{$z^\star$} (pol);
+\draw[->, densely dashed] (efe.north east) to[bend right=30] node[pos=0.45, right=1mm, lbl, align=left]{look: hold still,\\ Bayes update of $q$} (bel.east);
+\draw[->] (pol.south) -- ++(0,-17mm) -| node[pos=0.2, below, lbl]{execute 10 steps, re-select} ([xshift=-6mm,yshift=2mm]obs.west) -- ([yshift=2mm]obs.west);
+\end{tikzpicture}

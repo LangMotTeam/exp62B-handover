@@ -1,0 +1,21 @@
+\section{Real-Robot Validation}
+\label{sec:real}
+% 実機実験は計画段階（2026-10-21）。ロボット・物・試行数は決まり次第書き換える。結果が出なければ投稿版では節ごと外し、Limitations に回す。
+\todo{This section describes the planned protocol; replace with results or remove before submission.}
+
+\textbf{Platform.}
+\todo{robot (e.g., a 6/7-DoF arm with a parallel gripper)}, a wrist RGB-D camera and a fixed third-person RGB-D camera, running the policy at \SI{10}{Hz} on a single RTX~4090.
+Depth and extrinsic calibration provide the back-projection of surprise cells, as in simulation.
+
+\textbf{Play data.}
+\todo{N} minutes of teleoperated play on a tabletop with \todo{K} household objects and a tray, without instructions.
+As in simulation, part of the play is recorded right after a second person nudges an object, carrying either the nudged or a non-nudged object in equal proportion, so that the habit has no built-in preference.
+The world models and the object prior are trained on the same play data only.
+
+\textbf{Protocol.}
+Two identical cups (and, in a second setting, two different objects) are placed in front of the robot; after the robot starts moving, a person pushes one of them by about \SI{8}{cm}.
+The robot must put the pushed object on the tray.
+We run \todo{20} trials per condition (habit, pixel difference, VLM, WM surprise, WM + object prior), alternating which object is pushed, and a distractor setting in which the person also moves an unrelated object.
+
+\textbf{Results.}
+\todo{success / wrong / timeout per condition; one qualitative sequence; failure analysis (in particular the effect of the human hand in the image, which is not present in simulation)}

@@ -1,0 +1,12 @@
+\begin{abstract}
+Robots that learn from unlabeled play data acquire a rich repertoire of behaviors, but without language they cannot be told \emph{which} behavior to execute.
+We study a demanding instance of this problem: an external agent displaces an object, and the robot must act on \emph{the object that moved}, a goal that no static instruction or image specifies.
+We select among the plans of a language-free play policy by expected free energy, with the preferred outcome defined by the robot's own world-model surprise; no reinforcement learning, reward, or language is used.
+On two LIBERO scene families and three training seeds, this raises success over the habitual policy from $0.29$ to $0.52$ (bowls) and from $0.33$ to $0.52$ (groceries), outperforming pixel-difference and vision-language-model goal selection, and a play-derived object prior makes it robust to a moved distractor.
+When the object moves only slightly and slowly, we accumulate the world model's likelihood ratios in a belief over goals, infer plans by gradient descent on the expected free energy, and add an epistemic action, stopping to look, valued by its two-step expected free energy; together these raise success from $0.40$ to $0.54$ and halve wrong deliveries.
+The look action is the component that matters, and its benefit comes from the evidence it collects, not from the pause.
+The same belief accepts goal images, with which the play policy comes within $0.02$ of a known target on the standard tasks.
+Language carries an event-defined goal only when the training data name the event, and even then fails when the event unfolds gradually, where our method is better ($0.60$ vs.\ $0.40$).
+The method does not need to know when the event happens: comparing what the robot sees when it looks with what it saw at the start recovers most of that knowledge on abrupt events ($0.33 \to 0.45$, vs.\ $0.56$ with the time known), matches the known time on gradual ones, and outperforms it when the event comes at a random time during execution ($0.39$ vs.\ $0.28$).
+Its main limit is the motions the play policy can produce, which bound both the selection and the value of information.
+\end{abstract}

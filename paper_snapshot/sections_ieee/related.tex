@@ -1,0 +1,47 @@
+\section{Related Work}
+\label{sec:related}
+
+Table~\ref{tab:related} summarizes the five lines of work we build on.
+
+\begin{table}[t]
+\centering
+\caption{Where the goal comes from. ``Habit + selection'': choosing among the proposals of a pretrained policy. ``Info.\ action'': an action chosen for the information it yields.}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.95cm}ccc@{}}
+\toprule
+ & Goal given by & \shortstack{Language\\ / VLM} & \shortstack{Habit +\\ selection} & \shortstack{Info.\\ action} \\
+\midrule
+Lang.-cond.\ play~\cite{lynch2021mcil,mees2022hulc} & instruction & \checkmark & -- & -- \\
+Test-time steering~\cite{nakamoto2024vgps,qi2025gpc,wang2025itps} & value, reward, human point & some & \checkmark & -- \\
+Active inference~\cite{matsumoto2020glean,fujii2025hierarchicalaif,yokozawa2025aifdiffusion} & goal observation & -- & \checkmark & explore \\
+Active vision~\cite{vandemaele2021activevision} & goal observation & -- & -- & viewpoint \\
+Event-driven assistance~\cite{liu2026eventdriven,liu2026proactive} & completed state change & VLM & -- & -- \\
+\midrule
+Ours & world-model surprise & -- & \checkmark & stop \& look \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Goals for play policies.}
+Play-LMP \cite{lynch2019playlmp} learns latent plans from unsegmented teleoperation, follow-ups condition it on language~\cite{lynch2021mcil,mees2022hulc}, and world models learned from play support goal-conditioned control \cite{nomura2023playwm}; in all of them, the goal is an instruction or a goal image.
+We keep the latent plans of Play-LMP, on a VLA, as the habit but never condition the policy on a goal: the target enters only through plan selection, so the same policy serves events, goal images and instructions.
+
+\textbf{Test-time steering of pretrained policies.}
+Choosing among candidates sampled from a frozen policy is well established: V-GPS~\cite{nakamoto2024vgps} ranks them with a learned value, GPC \cite{qi2025gpc} with a reward evaluated on outcomes predicted by a world model, and ITPS \cite{wang2025itps} steers a diffusion policy toward a point a human indicates.
+We use the same mechanism; what differs is the score, an EFE under a belief over targets inferred from surprise.
+
+\textbf{Active inference in robotics.}
+Active inference selects actions that minimize EFE \cite{friston2015active,friston2017processtheory}; see \cite{lanillos2021aifsurvey} for robotics.
+GLean \cite{matsumoto2020glean} and Han et al.\ \cite{han2024habits} combine a habitual prior with goal-directed inference in recurrent networks, and recent systems select actions by EFE over hierarchical world models \cite{fujii2025hierarchicalaif} or diffusion-policy candidates \cite{yokozawa2025aifdiffusion}.
+We adopt the division into habit and goal-directed selection and a two-step truncation of the recursive EFE of sophisticated inference \cite{friston2021sophisticated}, but the preferred outcome refers to an object inferred from surprise rather than a given goal observation, the habit is a VLA-scale play prior, and information is sought by one explicit action, which, unlike the viewpoint changes of active vision~\cite{vandemaele2021activevision}, consists in \emph{not} moving.
+
+\textbf{Prediction error, self and other.}
+Prediction error, or its decrease, serves as an intrinsic reward for exploration \cite{pathak2017icm,oudeyer2007intrinsic,schillaci2020tracking}, segments behavior into events \cite{gumbsch2019event}, separates self-caused from external change \cite{lanillos2020selfother}, underlies the sense of agency \cite{ohata2020agency}, and flags external disturbances so that a manipulator can pause \cite{zhou2026patch}.
+We use the same signal, the error that the robot's own motion does not explain, to select the object to act on, as infants do with objects that surprised them \cite{stahl2015unexpected}.
+
+\textbf{Goals from human actions.}
+Humans can convey goals by physical correction \cite{bajcsy2017phri} or sketches \cite{sundaresan2024rtsketch}.
+Closest to our setting, event-driven assistance~\cite{liu2026eventdriven,liu2026proactive} lets a pretrained VLM infer the task from snapshots before and after a completed human action and executes action primitives.
+Our robot needs no VLM and no completed event: the evidence comes from a world model trained on play and accumulates while the event is slow and the robot moves. VLMs remain weak at subtle changes between images \cite{kim2026subtlebench}.

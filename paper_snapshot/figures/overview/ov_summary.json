@@ -1,0 +1,28 @@
+{
+ "t_look": [
+  10,
+  49
+ ],
+ "t_after": 50,
+ "moved_hyp": 3,
+ "q_before": [
+  0.388,
+  0.261,
+  0.185,
+  0.167
+ ],
+ "q_after": [
+  0.0,
+  0.0,
+  0.988,
+  0.012
+ ],
+ "G_look": 0.484,
+ "G_best": 1.262,
+ "eig": 1.253,
+ "pick_before_bowl": 1,
+ "pick_after_bowl": 0,
+ "who": 0,
+ "result": "ok",
+ "t_surprise": 46
+}

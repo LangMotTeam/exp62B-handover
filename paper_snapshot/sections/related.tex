@@ -1,0 +1,32 @@
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Learning from play.}
+Play-LMP \citep{lynch2019playlmp} learns a latent-plan space from unsegmented teleoperation, with a plan posterior over future states and a plan prior conditioned on the current observation and a goal image.
+Follow-ups relabel play with language \citep{lynch2021mcil,mees2022calvin,mees2022hulc}, add goal-conditioned offline RL \citep{rosetebeas2022tacorl}, or model multimodal play with behavior transformers \citep{cui2023playtopolicy,lee2024vqbet}; MimicPlay \citep{wang2023mimicplay} plans from human play videos.
+All of them select the plan with a goal image, an instruction, or a reward.
+We keep the play policy goal-free and language-free and select among its prior samples with a goal that is set by an observed event.
+
+\textbf{Test-time steering of generative policies.}
+Sampling several candidates from a pretrained policy and choosing one with an external score is well established: value functions \citep{nakamoto2024vgps}, VLM verifiers over world-model rollouts \citep{wu2025forewarn,kwok2025robomonkey}, and world-model goal matching \citep{qi2025gpc,du2025dynaguide}.
+Closest in form, ITPS \citep{wang2025itps} steers diffusion-policy sampling toward a point indicated by a human with an $L_2$ objective, which matches the risk term of our Eq.~\eqref{eq:efe} with a known target.
+We do not claim the selection mechanism as new; our contribution is to obtain the target point \emph{automatically} from world-model surprise, so that the goal need not be specified by anyone, and to interpret the habit term as part of expected free energy.
+
+\textbf{Active inference, habits and goals.}
+Active inference selects policies that minimize expected free energy \citep{friston2015active,friston2017processtheory,millidge2021whence}; see \citet{lanillos2021aifsurvey} for robotics.
+GLean \citep{matsumoto2020glean} and Han et al. \citep{han2024habits} combine a habitual prior with goal-directed inference, and recent robot systems select actions by expected free energy over learned hierarchical world models \citep{fujii2025hierarchicalaif} or diffusion-policy candidates \citep{yokozawa2025aifdiffusion}.
+In these works the preferred outcome is supplied externally, typically as a goal observation.
+We construct the preference from the robot's own surprise and use a VLA-scale play prior as the habit.
+
+\textbf{Prediction error as a perceptual signal.}
+Prediction error is widely used as an exploration bonus \citep{pathak2017icm,sekar2020plan2explore,sancaktar2022ceeus}, to tell self-caused from external change \citep{choi2019contingency,lanillos2020selfother}, to detect violations of intuitive physics \citep{garrido2025intuitivephysics}, and to monitor execution failures \citep{ward2026foundationalwm}.
+PATCH \citep{zhou2026patch} computes, as we do, patch-level residuals of an action-chunk-conditioned predictor that are unexplained by the robot's own motion, and uses them to pause and recover.
+We treat the same kind of signal not as a risk to avoid but as the location to act on.
+
+\textbf{Non-verbal goals and temporal reasoning in VLMs and VLAs.}
+Goals can be conveyed by physical interaction \citep{bajcsy2017phri}, gestures and sketches \citep{lin2023giraf,sundaresan2024rtsketch}, or inferred from the state change caused by a human \citep{liu2026eventdriven}; the latter uses pre/post snapshots and a VLM planner over predefined primitives.
+Generalist VLAs \citep{brohan2023rt2,kim2024openvla,black2025pi0,zheng2025xvla} follow single-frame instructions, and VLMs remain weak at detecting subtle changes between images \citep{kim2026subtlebench,zhou2025vlm4d}; memory-augmented VLAs \citep{shi2026memoryvla,fang2025sam2act} address history but still require the goal to be stated.
+Our language, VLM and memory baselines (Sec.~\ref{sec:exp}) are consistent with these findings.
+
+\textbf{Affordance priors from play.}
+VAPO \citep{borjadiaz2022vapo} and HULC++ \citep{mees2023hulcpp} learn where to interact from the gripper-closing events in play data; our object prior follows the same idea and uses it to gate surprise rather than to drive a motion planner.

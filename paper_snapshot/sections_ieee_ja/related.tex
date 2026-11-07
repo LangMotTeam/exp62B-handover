@@ -1,0 +1,47 @@
+\section{関連研究}
+\label{sec:related}
+
+本手法が基づく五つの研究の流れを表~\ref{tab:related} にまとめる。
+
+\begin{table}[t]
+\centering
+\caption{目標がどこから来るか。「習慣＋選択」：事前学習済みの方策の提案の中から選ぶ。「情報の行動」：得られる情報のために選ばれる行動。}
+\label{tab:related}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{1.95cm}ccc@{}}
+\toprule
+ & 目標の与え方 & \shortstack{言語\\ / VLM} & \shortstack{習慣＋\\ 選択} & \shortstack{情報の\\ 行動} \\
+\midrule
+言語条件付きの play~\cite{lynch2021mcil,mees2022hulc} & 指示文 & \checkmark & -- & -- \\
+テスト時の誘導~\cite{nakamoto2024vgps,qi2025gpc,wang2025itps} & 価値、報酬、人が指す点 & 一部 & \checkmark & -- \\
+能動的推論~\cite{matsumoto2020glean,fujii2025hierarchicalaif,yokozawa2025aifdiffusion} & 目標の観測 & -- & \checkmark & 探索 \\
+能動視覚~\cite{vandemaele2021activevision} & 目標の観測 & -- & -- & 視点 \\
+出来事駆動の支援~\cite{liu2026eventdriven,liu2026proactive} & 完了した状態変化 & VLM & -- & -- \\
+\midrule
+本手法 & 世界モデルの驚き & -- & \checkmark & 止まって見る \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{play 方策の目標。}
+Play-LMP \cite{lynch2019playlmp} は区切りのない遠隔操作データから潜在計画を学習し、後続研究はそれを言語で条件付け~\cite{lynch2021mcil,mees2022hulc}、play から学習した世界モデルは目標条件付きの制御を支える \cite{nomura2023playwm}。いずれにおいても目標は指示文か目標画像である。
+本研究は Play-LMP の潜在計画を VLA の上で習慣とし、方策を目標で条件付けない。対象物は計画の選択を通してだけ入るので、同じ方策が出来事・目標画像・指示文に使える。
+
+\textbf{事前学習済み方策のテスト時の誘導。}
+凍結した方策からサンプルした候補の中から選ぶやり方は確立している。V-GPS~\cite{nakamoto2024vgps} は学習した価値で、GPC \cite{qi2025gpc} は世界モデルが予測した結果に対して評価した報酬で候補を順位付けし、ITPS \cite{wang2025itps} は人が指し示した点に向けて拡散方策を誘導する。
+本研究も同じ仕組みを使う。異なるのはスコアであり、驚きから推定した対象物についての信念の下での EFE である。
+
+\textbf{ロボティクスにおける能動的推論。}
+能動的推論は EFE を最小化する行動を選ぶ \cite{friston2015active,friston2017processtheory,lanillos2021aifsurvey}。
+GLean \cite{matsumoto2020glean} と Han ら \cite{han2024habits} は再帰型ネットワークで習慣的な事前分布と目標指向の推論を組み合わせ、近年のシステムは階層的な世界モデル \cite{fujii2025hierarchicalaif} や拡散方策の候補 \cite{yokozawa2025aifdiffusion} の上で EFE によって行動を選ぶ。
+本研究はこの習慣と目標指向の選択への分け方と、sophisticated inference \cite{friston2021sophisticated} の再帰的な EFE を 2 段で打ち切ったものを受け継ぐ。ただし、好ましい結果は与えられた目標の観測ではなく驚きから推定した物体を指し、習慣は VLA 規模の play の事前分布であり、情報はただ一つの明示的な行動で求める。この行動は、能動視覚~\cite{vandemaele2021activevision} の視点の変更と違い、\emph{動かない}ことである。
+
+\textbf{予測誤差、自己と他者。}
+予測誤差やその減少は探索のための内発的報酬となり \cite{pathak2017icm,oudeyer2007intrinsic,schillaci2020tracking}、行動を出来事に区切り \cite{gumbsch2019event}、自分が起こした変化と外部の変化を分け \cite{lanillos2020selfother}、主体感の基礎となり \cite{ohata2020agency}、マニピュレータが止まれるように外からの乱れを知らせる \cite{zhou2026patch}。
+本研究は自分の動きで説明できない誤差で、乳児のように \cite{stahl2015unexpected} 働きかける物体を選ぶ。
+
+\textbf{人の行動から目標を得る。}
+人は物理的な修正 \cite{bajcsy2017phri} やスケッチ \cite{sundaresan2024rtsketch} で目標を伝えられる。
+本研究の設定に最も近いのは出来事駆動の支援~\cite{liu2026eventdriven,liu2026proactive} であり、完了した人の行動の前後のスナップショットから事前学習済みの VLM がタスクを推定し、行動プリミティブを実行する。
+本研究は VLM も完了した出来事も要さず、play で学習した世界モデルの証拠を、出来事が緩やかでロボットが動いている間にも蓄積する。VLM は画像間の微妙な変化にはまだ弱い \cite{kim2026subtlebench}。

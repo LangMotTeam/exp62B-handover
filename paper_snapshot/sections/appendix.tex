@@ -1,0 +1,83 @@
+\section{Sensitivity to the parameters}
+\label{app:sens}
+
+\begin{table}[h]
+\centering
+\caption{Sensitivity of the full method on gradual events (seeds 1234 and 3, 300 episodes each per scene family; $^\dagger$seed 1234 only). One parameter is changed at a time from the default ($\sigma_p{=}\SI{5}{cm}$, $c_{\text{look}}{=}0.2$, $\alpha{=}1$, $\lambda{=}0.02$, 30 refinement steps). Success / wrong (mean over seeds), and McNemar's $p$ against the default for success and wrong deliveries, pooled over seeds and both scene families (1200 paired episodes; $^\dagger$600).}
+\label{tab:sens}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+Setting & Bowls & Groceries & $p$ (succ.) & $p$ (wrong) \\
+\midrule
+Default & 0.66 / 0.19 & 0.51 / 0.21 & -- & -- \\
+$\sigma_p = \SI{3}{cm}$ & 0.63 / 0.22 & 0.52 / 0.21 & 0.32 & 0.07 \\
+$\sigma_p = \SI{8}{cm}$ & 0.68 / 0.17 & 0.50 / 0.23 & 0.93 & 1 \\
+$c_{\text{look}} = 0.1$ & 0.66 / 0.18 & 0.51 / 0.22 & 1 & 0.57 \\
+$c_{\text{look}} = 0.4$ & 0.64 / 0.21 & 0.51 / 0.22 & 0.37 & 0.01 \\
+$\alpha = 0.5$ & 0.63 / 0.20 & 0.51 / 0.22 & 0.05 & 0.09 \\
+$\alpha = 2$ & 0.67 / 0.18 & 0.51 / 0.22 & 0.69 & 1 \\
+$\lambda = 0.1^\dagger$ & 0.61 / 0.16 & 0.48 / 0.23 & 0.12 & 0.74 \\
+$\lambda = 0.5$ & 0.61 / 0.23 & 0.47 / 0.27 & $2{\times}10^{-4}$ & $3{\times}10^{-8}$ \\
+10 refinement steps & 0.64 / 0.21 & 0.51 / 0.23 & 0.18 & $5{\times}10^{-4}$ \\
+no plan inference & 0.57 / 0.25 & 0.47 / 0.24 & $2{\times}10^{-7}$ & $2{\times}10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:sens} varies the parameters that we set by hand.
+For $\sigma_p$ between 3 and \SI{8}{cm} and for $c_{\text{look}}$ and $\alpha$ between half and twice their defaults, pooled success changes by at most $0.02$; a larger $c_{\text{look}}$ makes the robot look less and deliver the wrong object slightly more often.
+The habit weight is harmless up to $\lambda{=}0.1$, but at $\lambda{=}0.5$ the prior pulls the plans back to the usual object positions and wrong deliveries increase.
+Ten refinement steps reach the success of thirty but with slightly more wrong deliveries, and removing plan inference costs $0.06$ in success.
+The two constants of the evidence model ($k$ and the precisions $\gamma$) are not set by hand but fit on calibration episodes (Sec.~\ref{sec:belief}).
+A threshold on the evidence after the check frame, which the hand-set model of App.~\ref{app:handset} needs, has no counterpart in the fitted model.
+
+\section{Hand-set evidence model}
+\label{app:handset}
+Some rows (marked in the tables) use a simpler evidence model with hand-set constants instead of the fitted likelihood ratio of Eq.~\eqref{eq:llr}.
+For hypothesis $g$ and camera $m$ it takes the largest surprise $S$ within \SI{6}{cm} of $p_g$, subtracts the median of the map and divides by the spread of the maps before the event, and standardizes this value with an offset and a scale measured on static objects, $e_g$.
+At the check frame the update is the Gaussian log-likelihood ratio $\mu_m e_g - \mu_m^2/2$ with a fixed separation $\mu_m$ (for the wrist camera scaled by inverse depth); afterwards only the part above a threshold $\tau$ is added, $\mu_m \max(e_g - \tau, 0)$, and cells near the end effector are ignored, because surprise on static objects is heavy-tailed while the arm moves.
+The look action uses binary detections from a long-baseline feature comparison with fixed detection and false-alarm rates per camera.
+The fitted model replaces the separation, threshold, offset, scale, end-effector gate and detector rates by $k$ and the four precisions $\gamma_{m,s}$.
+
+\section{Specifying the goal as a point on the image}
+\label{app:point}
+
+On a real robot a goal image of the desired outcome is rarely available, whereas a user can click a 2-D point on the camera image.
+We therefore also trained a variant of the play policy that accepts a point and combined it with the same belief.
+
+\textbf{Point-conditioned policy.}
+In hindsight, each training frame is labelled with the pixel of the end effector at the next gripper change, projected into the third-person camera; before the grasp this is the grasp location and after it the release location.
+The point is rendered as a one-cell heat map at the resolution of the third stage of the vision encoder and added (scale $10^3$) to the third-person image tokens at the input of that stage; it is dropped with probability 0.1 during training.
+We first compared entry points on LIBERO-Goal (200 episodes each): added to the plan tokens the point had no effect, as text in the unmasked language path it helped little (26/200 vs.\ 10/200 without a point), and at the third-stage image tokens it worked best, better than at the output of the encoder (54/200) (74/200 vs.\ 17/200; 106/200 for instructions).
+The policy is fine-tuned from the same checkpoint, data and number of updates as the main policy (Sec.~\ref{sec:impl}).
+The plan $z$ is kept during training: replacing it by zero with probability 0.5, as in an earlier variant, weakened the plan path so much that selecting $z$ without a point fell well below the main policy.
+
+\textbf{Combination with the belief.}
+The candidate policies become $\pi_g$, the policy given the pixel of hypothesis $g$, together with the look action; the plan $z$ is the best of the habit's candidates under $G$, without refinement.
+$\pi_g$ is scored by Eq.~\eqref{eq:efe_belief} with its trajectory replaced by the point $g$, and after the grasp the point is moved to the receptacle (the second click).
+
+\begin{table}[h]
+\centering
+\caption{Point goals (z + point) against the main method, 3 seeds (1234, 2, 3), 281--300 valid episodes per seed. Success (mean $\pm$ std) / wrong (mean), and McNemar's $p$ for success and wrong deliveries against the main method, pooled over seeds.}
+\label{tab:point}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+Event & Scene & Main method & z + point & $p$ (succ.) & $p$ (wrong) \\
+\midrule
+Abrupt & Bowls & $0.53 \pm 0.06$ / 0.14 & $0.50 \pm 0.04$ / 0.09 & 0.09 & $3{\times}10^{-4}$ \\
+Abrupt & Groceries & $0.59 \pm 0.08$ / 0.10 & $0.51 \pm 0.09$ / 0.06 & $2{\times}10^{-4}$ & 0.006 \\
+Gradual & Bowls & $0.60 \pm 0.11$ / 0.19 & $\mathbf{0.68 \pm 0.04}$ / \textbf{0.09} & $5{\times}10^{-4}$ & $5{\times}10^{-12}$ \\
+Gradual & Groceries & $0.48 \pm 0.06$ / 0.21 & $0.41 \pm 0.15$ / \textbf{0.11} & 0.003 & $3{\times}10^{-13}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Results.}
+Table~\ref{tab:point} compares the point variant with the main method.
+The point consistently reduces wrong deliveries (by about half for gradual events), presumably because the point steers the policy to the selected object even when the plan alone would favour the other one.
+On gradual bowl events it is also more successful in all three seeds ($0.68$ vs.\ $0.60$).
+Its losses come from the motor skill of the point-conditioned policy rather than from goal selection: on groceries, seed 1234 collapses ($0.41$ and $0.27$ success for abrupt and gradual events, mostly timeouts), and the same policy selecting $z$ without a point is equally weak ($0.38$ and $0.15$), whereas a fourth seed does not show the collapse ($0.57$ and $0.56$); on abrupt bowl events the point variant is slightly below the main method.
+A point also cannot express \emph{how} to act on the object: on LIBERO-Goal, opening a drawer succeeds in 1 of 20 episodes with a point (18 of 20 with the instruction), because the policy reads the point as a place to grasp rather than to pull.
+We therefore keep the plan-selecting policy as the main method and report point goals as the interface for a real robot.

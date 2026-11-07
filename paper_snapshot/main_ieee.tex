@@ -1,0 +1,60 @@
+\documentclass[conference]{IEEEtran}
+% IEEE 会議版（RO-MAN / ICDL 向け、2026-11-05 に TMLR 版 main.tex から作り直し）。本文は sections_ieee/。
+% 日本語版は main_ieee_ja.tex（sections_ieee_ja/）。両方を同じ内容に保つ。
+% Overleaf で見るときは Menu → Main document を main_ieee.tex に切り替える。
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi   % 手元の tectonic（XeTeX）で Times の代わり。Overleaf の pdfLaTeX では使われない
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+\newcommand{\pstar}{p^{\star}}
+\newcommand{\sd}[1]{{\scriptsize\,$\pm$\,#1}}   % 表の標準偏差（小さい字で幅を詰める）
+\newcommand{\ovt}[2]{#1}   % 図 2（figures/overview_ieee.tex）の英語の文字
+
+\begin{document}
+
+\title{World-Model Surprise as the Target of a Language-Free Play Policy}
+%\title{What Moved? World-Model Surprise as the Goal\\of a Language-Free Play Policy}
+
+% 投稿の規定に合わせて匿名にする場合は著者を伏せる。
+\author{
+Kanata Suzuki$^{1,2}$
+and Tetsuya Ogata$^{2}$
+\thanks{
+%* These authors have contributed equally to this work.
+%$^{1}$Hiromichi Kumeda, and Tetsuya Ogata are affiliated with Waseda University, Tokyo 169-8050, Japan. 
+$^{1}$Kanata Suzuki is affiliated with Physical AI Laboratory, Fujitsu Limited., Kanagawa 211-8588, Japan.
+$^{2}$Kanata Suzuki and Tetsuya Ogata are affiliated with Waseda University, Tokyo 169-8050, Japan.
+E-mail:{\tt\small suzuki.kanata@fujitsu.com}
+}
+}
+%\author{\IEEEauthorblockN{Anonymous Authors}
+%\IEEEauthorblockA{Affiliation withheld for review}}
+
+\maketitle
+
+\input{sections_ieee/abstract}
+\input{sections_ieee/introduction}
+\input{sections_ieee/related}
+\input{sections_ieee/method}
+\input{sections_ieee/experiments}
+\input{sections_ieee/discussion}
+
+\section*{ACKNOWLEDGMENT}
+This work was supported by JST PRESTO, Japan, Grant Number JPMJPR24T4.
+The authors used Claude (Anthropic) for language editing and condensation of the manuscript; it was not used to generate research ideas, experimental data, figures, or results.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

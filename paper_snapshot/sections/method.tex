@@ -1,0 +1,133 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/overview}}
+\caption{Method overview. A language-free play policy proposes latent plans $z$ from its prior (the habit); each is decoded to an end-effector trajectory. Evidence about the goal enters a belief $q(g)$ over object hypotheses proposed by a prior learned from where the play data closed the gripper: an event is localized by the likelihood ratio of world models' predictive distributions, with precisions fitted per camera and arm state; a goal image by the feature difference to the current view; an instruction by a VLM that picks one of the marked hypotheses. Plans and an epistemic action (stop and look, which updates $q$ by Bayes' rule) are scored by the expected free energy, risk under $q$ plus habit; the best candidates are refined by gradient descent on $G$ (plan inference), and the selected plan is executed for 10 steps before re-selection. No reward or reinforcement learning is used, and the policy itself never sees language.}
+\label{fig:overview}
+\end{figure}
+
+\subsection{Problem setting}
+A scene contains two candidate objects $o_0, o_1$ (and possibly unrelated objects).
+Shortly after the episode starts, an external agent displaces one of them, $o_w$, by \SI{8}{cm} in a random direction while the robot is moving.
+The task is to transport $o_w$ to a fixed receptacle (a plate or a basket).
+The robot receives no instruction and no goal image; which object to carry is defined only by the event.
+In the \emph{gradual} variant, the object is instead pushed by only \SI{2}{cm} over 60 steps (\SI{6}{s}), until the robot grasps an object, so that the event is small, slow and partly concurrent with the robot's own motion.
+Finally, the same policy is used for \emph{specified goals}: the standard LIBERO task without any push, where the target object is given by a goal image or a natural-language instruction instead of an event, optionally while one of the objects is pushed (Sec.~\ref{sec:goalsrc}).
+
+\subsection{Language-free play policy}
+We fine-tune a pretrained VLA (X-VLA \citep{zheng2025xvla}) on demonstrations treated as unlabeled play: the instruction is replaced by an empty string, and a Play-LMP \citep{lynch2019playlmp} latent plan $z$ is injected as additional tokens.
+During training, a posterior $q(z \mid s_{t:t+W})$ encodes the next $W{=}30$ states, a prior $p(z \mid o_t, s_t)$ is a mixture of $M{=}8$ Gaussians conditioned on the current third-person image features and the robot state, and a decoder $f_{\text{dec}}(z, s_t)$ reconstructs the future end-effector positions.
+The loss is the flow-matching action loss of the VLA plus $0.01\,\mathrm{KL}(q\|p)$ and the decoder reconstruction.
+At test time, $z$ is drawn from the prior; we call the policy driven by prior samples alone the \emph{habit}.
+
+Crucially, the play data contain, for each scene, both demonstrations that carry the moved object and demonstrations that carry the other one, in equal numbers.
+The habit therefore chooses either object with roughly equal probability (first-grasp accuracy $\approx 0.5$, Table~\ref{tab:main}), and any improvement must come from goal selection.
+
+\subsection{World models and surprise}
+We train two WMs, for the wrist and the third-person camera, on frozen stage-3 features of a VLA vision encoder ($14{\times}14$ cells, 1024 channels).
+Given features $x_t$, the robot state $s_t$, and the commands $a_{t+1:t+h}$ that will be executed, the WM predicts the feature change after $h{=}2$ steps as a per-cell, per-channel Gaussian $(\mu, \sigma^2)$, trained with the $\beta$-NLL loss \citep{seitzer2022betanll} on the play data.
+Conditioning on commands is meant to let the model explain away the robot's own motion (in our scenes it turned out not to matter, Table~\ref{tab:ablation} and Sec.~\ref{sec:q5}); the predicted variance discounts cells that are intrinsically unpredictable (occlusion boundaries, the gripper).
+At the check frame, $h$ steps after the event, we compute per-cell surprise; the time of the event is given to all conditions, an assumption we remove in Sec.~\ref{sec:q5}
+\begin{equation}
+S(c) = \sum_{k} \frac{(x_{t+h}(c,k) - \mu(c,k))^2}{2\sigma^2(c,k)} + \tfrac12\log \sigma^2(c,k),
+\end{equation}
+i.e., the negative log-likelihood up to a constant.
+The arg-max cell is back-projected with the camera depth and extrinsics to a world point.
+Wrist and third-person points are fused by choosing the camera whose map is more salient, $(\max S - \bar S)/\mathrm{std}(S)$.
+
+\subsection{Expected free energy with a surprise-defined preference}
+We sample $N{=}16$ candidate plans (the $8$ mixture means and $8$ random samples) and decode each into a trajectory $\{\hat x_k(z)\}_{k=1}^{W}$.
+With preferred outcome ``the end-effector reaches $\pstar$'', modeled as an isotropic Gaussian of width $\sigma_p$, the expected free energy reduces to
+\begin{equation}
+G(z) = \min_k \frac{\|\hat x_k(z) - \pstar\|^2}{2\sigma_p^2} \; - \; \lambda \log p(z \mid o_t, s_t),
+\label{eq:efe}
+\end{equation}
+a risk term plus a habit term.
+The risk uses the closest approach of the trajectory, which favors plans that pass the goal on their way; near the goal it no longer separates the candidates, a limitation we analyze in Sec.~\ref{sec:q5}.
+We execute the first $10$ of the $30$ actions of the selected plan and repeat the selection while the gripper is open; after a grasp, the habit is followed.
+We use $\sigma_p{=}\SI{5}{cm}$ and $\lambda{=}0.02$ throughout; App.~\ref{app:sens} varies them.
+
+
+\subsection{Accumulating evidence: a belief over goals}
+\label{sec:belief}
+A single check frame suffices when the change is abrupt, but not when an object is moved gradually, or when one frame is ambiguous.
+We therefore replace the point $\pstar$ by a belief $q(g)$ over goal hypotheses $g$, the object proposals of Sec.~\ref{sec:objprior} (uniform initially, proposals closer than \SI{3}{cm} merged), and update it from surprise over time, as in perceptual inference.
+The likelihood is the WM's own predictive distribution.
+If object $g$ is not moved by anyone else, the feature change in its cells is explained by the robot's commands, $x_{t+h}(c) \sim \mathcal N(\mu(c), \sigma^2(c))$; if it is moved, the cells within \SI{6}{cm} of it, $\mathcal C_g$, carry an additional change that the WM cannot explain, which we model as an inflated variance $(1{+}k)\,\sigma^2(c)$.
+With $Z(c) = \sum_{d} (x_{t+h}(c,d) - \mu(c,d))^2 / \sigma^2(c,d)$ over the $D{=}1024$ channels, the log-likelihood ratio of ``$g$ moved'' against ``$g$ static'' is
+\begin{equation}
+\ell_g = \gamma_{m,s} \sum_{c \in \mathcal C_g} \tfrac12 \Big[ \tfrac{k}{1+k}\, Z(c) - D \log(1{+}k) \Big],
+\label{eq:llr}
+\end{equation}
+and every two steps while the gripper is open, $\log q(g) \mathrel{+}= \ell_g$ for both cameras $m$; the belief is created at the check frame, whose update uses the still precision.
+$Z$ is divided by its median over the frame divided by $D$, which absorbs a global miscalibration of the predicted variance, and the precision $\gamma_{m,s}$ discounts the correlation between channels; it depends on the camera $m$ and on whether the arm is still or moving, $s$.
+The two constants, $k$ and the four $\gamma_{m,s}$, are fit by maximum likelihood of the true hypothesis under the sequentially updated $q$, on 20 calibration episodes per scene family, with abrupt and gradual events, whose seeds are disjoint from the evaluation episodes.
+The fit gives $k{=}0.01$ and $\gamma{=}0.032$ / $0.056$ for the still third-person / wrist camera, $0.010$ for the moving third-person camera, and $\gamma{=}0$ for the moving wrist camera: the data decide that, while the arm moves, the wrist view changes so much by itself that it carries no evidence about external motion.
+These replace the hand-set evidence scale, threshold, standardization and end-effector gating of a simpler evidence model (App.~\ref{app:handset}), with no significant change in success (Sec.~\ref{sec:q5}).
+Hypotheses are tracked by one-to-one re-association with the current proposals.
+The risk term of Eq.~\eqref{eq:efe} becomes the expected preference under the belief,
+\begin{equation}
+G(z \mid q) = -\log \sum_g q(g)\, \exp\!\Big(-\min_k \frac{\|\hat x_k(z) - p_g\|^2}{2\sigma_p^2}\Big) - \lambda \log p(z \mid o_t, s_t),
+\label{eq:efe_belief}
+\end{equation}
+which reduces to Eq.~\eqref{eq:efe} when $q$ is concentrated and otherwise favors plans that remain compatible with several hypotheses until the evidence settles.
+
+\subsection{Seeking information: stopping to look}
+\label{sec:look}
+Evidence gathered while the arm moves is weak: the robot's own motion and its effect on the cameras dominate the surprise maps, so a slowly moving object is hard to tell from static ones.
+The fitted precisions make this explicit: $\gamma$ of the moving wrist camera is zero and that of the moving third-person camera is a third of its still value.
+When the robot holds still, however, both cameras are static and the WM evidence of Eq.~\eqref{eq:llr} is collected at the higher still precision.
+We therefore add to the candidate set an epistemic action, \emph{look}: return to the start pose and hold for $40$ steps, during which $q$ is updated by Eq.~\eqref{eq:llr} as before.
+To predict what a look will reveal, we summarize the evidence it would collect about hypothesis $g$ by a Gaussian of separation $\mu_g = \big(n_{\text{obs}} \sum_m n_{m,g}\, d'^2_{m}\big)^{1/2}$, where $n_{m,g}$ is the number of cells covering $g$ in camera $m$ (from its depth), $n_{\text{obs}}$ the number of updates during the hold, and $d'^2_m$ the per-cell discriminability between moved and static objects of the still camera, measured on the same calibration episodes: the observation is $e_g \sim \mathcal N(\mu_g, 1)$ for the moved object and $\mathcal N(0,1)$ otherwise, with log-likelihood ratio $\mu_g e_g - \mu_g^2/2$.
+
+Looking does not move any object and brings the robot no closer to the goal; its only value lies in what it changes about the next decision.
+We evaluate it with a two-step expected free energy,
+\begin{equation}
+G_{\text{look}} = \mathbb E_{g\sim q,\; e \sim p(e\mid g)}\Big[\min_z G\big(z \mid q(\cdot \mid e)\big)\Big] \; + \; c_{\text{look}} \; - \; \alpha\, \mathrm{IG}(q),
+\label{eq:look}
+\end{equation}
+where the expectation is over the observations the look would produce (Monte Carlo, 128 samples), $q(\cdot\mid e)$ is the resulting posterior, the inner minimum is over the current candidates, $c_{\text{look}}{=}0.2$ charges for the time spent, and $\mathrm{IG}(q) = H[q] - \mathbb E_e H[q(\cdot\mid e)]$ is the expected information gain.
+The robot looks if $G_{\text{look}} < \min_z G(z\mid q)$, at most twice per episode.
+The first term already carries the instrumental value of information: it is lower than $\min_z G(z\mid q)$ exactly when resolving the uncertainty is expected to enable a better plan, as in sophisticated (look-ahead) active inference \citep{friston2021sophisticated}.
+The second term, weighted by $\alpha{=}1$, is the epistemic term of the standard expected free energy.
+The plans themselves have no epistemic value under the fitted model, because the only camera that a plan could direct, the wrist camera, has zero precision while it moves; the information gain therefore enters $G$ only through the look action, and setting $\alpha{=}0$ changes the robot's choices only through how often it looks.
+When the time of the event is not given, the look also compares the current views with those stored at the start of the episode, taken from the same pose (Sec.~\ref{sec:q5}).
+We ablate the look action, $\alpha$ and $\lambda$ in Sec.~\ref{sec:q5}.
+When the belief is concentrated, both terms vanish and the robot acts without looking.
+
+\subsection{Plan inference}
+\label{sec:refine}
+The prior proposes plans toward the object configurations seen in play, and none of the $N$ candidates may reach a displaced object even when the belief is correct.
+Following goal-directed planning by latent inference \citep{matsumoto2020glean}, we additionally refine the four candidates with the lowest $G$ by $30$ Adam steps (learning rate $0.05$) on $z$ through the decoder, minimizing Eq.~\eqref{eq:efe} toward the most probable hypothesis, including the habit term so that the refined plans stay within the prior's support.
+The refined plans join the candidate set and are scored by Eq.~\eqref{eq:efe_belief} like the others.
+
+\subsection{Specified goals: goal images and instructions}
+\label{sec:goalsrc}
+Nothing in Secs.~\ref{sec:belief}--\ref{sec:refine} depends on where the evidence about the goal comes from.
+When a goal is specified, its evidence enters the same belief $q(g)$ over the same object hypotheses, and the risk, plan inference and the look action are used unchanged.
+\emph{Goal image.}
+Given an image of the desired outcome (here, the third-person view with the target object in the receptacle), we compute the per-cell squared difference between its encoder features and those of the current view, and for each hypothesis take the largest value within \SI{6}{cm}, standardized over the map, $\tilde e_g$; the update is $\log q(g) \mathrel{+}= \beta \tilde e_g$ with $\beta{=}1.5$: the object that must change is the one whose surroundings differ from the goal.
+\emph{Instruction.}
+Following set-of-marks prompting \citep{yang2023som}, we draw the index of each hypothesis on the current third-person image and ask Qwen2.5-VL-7B \citep{bai2025qwen25vl} which index marks the object to pick up; the next-token probabilities of the index tokens, normalized over the hypotheses, give $p_{\text{VLM}}(g)$, and $\log q(g) \mathrel{+}= \log(\epsilon + p_{\text{VLM}}(g))$ with $\epsilon{=}0.05$ for grounding errors.
+\emph{Role of surprise.}
+With an event-defined goal, surprise is evidence about \emph{which} object is the goal.
+With a specified goal, an event says where an object went, not whether it is the goal; surprise then only drives the tracking of the hypotheses, and its likelihood ratio is not added to $q$.
+Likewise, the look action's observation model assumes that the goal object is the one moving; with a specified goal we assume instead that it moves only with probability $p_m{=}0.1$ (instead of $1$), so that the robot does not stop to look at a scene in which nothing is expected to move.
+
+\subsection{Play-derived object prior}
+\label{sec:objprior}
+Surprise points to whatever changed, including objects that are not valid goals.
+Following VAPO and HULC++ \citep{borjadiaz2022vapo,mees2023hulcpp}, we learn, again from the play data alone, where the policy can act: for every gripper-closing event we take the preceding third-person frames and regress the end-effector position at closing with a mixture density network \citep{bishop1994mdn} (a small CNN, $8$ components).
+Because a single frame does not determine which object will be grasped, the components spread over the graspable objects of the scene.
+At test time, components with weight above $0.05$ are object proposals, and $\pstar$ is the most surprising cell (pooled over both cameras after standardization) within \SI{6}{cm} of any proposal.
+No object labels, names, or simulator states are used.
+
+\subsection{Implementation details}
+\label{sec:impl}
+The play policy is X-VLA \citep{zheng2025xvla} trained from the public base checkpoint for $2{\times}10^4$ updates (batch $2{\times}16$ with gradient accumulation, AdamW) on the four LIBERO suites plus the paired demonstrations, then fine-tuned for $10^4$ updates on the LIBERO-Object replays and the paired demonstrations of both scene families.
+Actions are 30-step chunks of absolute end-effector commands (position, 6-D rotation, gripper) at \SI{10}{Hz}; the plan is injected as 4 additional tokens.
+The world models are 4-layer transformers ($d{=}384$, 6 heads) over the $14{\times}14$ feature grid, trained for $2{\times}10^4$ updates (batch 64, learning rate $3{\times}10^{-4}$) with $\beta{=}0.5$ on the replayed demonstrations of each scene family; surprise is evaluated $h{=}2$ steps after the event.
+The object prior is a 4-stage convolutional network on $128{\times}128$ third-person images trained for at most $6{\times}10^3$ updates with early stopping on held-out demonstrations (\SI{4}{cm} coverage 0.92 on groceries, 0.79 on bowls).
+Selection adds one forward pass of the WMs every two steps and, per re-selection, one decoder pass for 16 candidates plus 30 refinement steps on 4 of them and the evaluation of the look action; on an RTX~4090 an evidence update takes \SI{41}{ms} and a re-selection \SI{33}{ms} (medians over 10 episodes).

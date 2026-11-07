@@ -1,0 +1,77 @@
+% IEEE 版の手法の図（2026-11-05、11-06 に整形）。(a) 上段 = 何が動いたか（驚き → 信念 q）、(b) 下段 = 習慣の計画を EFE で選ぶ、(c) 右上 = 止まって見る。
+% 画像・棒・数値はすべて 1 本のエピソードの実データ（食料品 task 8 ep 18、緩やかな押し、完全版、シード 1234）。
+% figures/overview/*（eiplL の scripts/exp62B_overview_assets.py が書く。数値は ov_summary.json）。
+% \ovt{英語}{日本語} は main_ieee.tex / main_ieee_ja.tex で定義する。
+% 矢印は互いに交わらず、文字の上も通らないように置いている（区画の間のすき間は y = 3.0〜3.4、x = 12.55〜12.8）。
+\begin{tikzpicture}[
+  font=\footnotesize,
+  >={Stealth[length=2mm]},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, fill=white},
+  learned/.style={box, fill=blue!7},
+  sel/.style={box, fill=green!9, thick},
+  img/.style={inner sep=0pt, draw=black!60, line width=0.4pt},
+  ovcap/.style={font=\scriptsize, align=center, text=black!75, inner sep=1pt},
+  lbl/.style={font=\scriptsize\itshape, text=black!65, align=center, inner sep=1.5pt},
+  flow/.style={->, line width=0.6pt},
+  panel/.style={draw=black!25, rounded corners=4pt, line width=0.5pt},
+  ptitle/.style={font=\footnotesize\bfseries, anchor=north west, inner sep=3pt, align=left},
+]
+% ===================== (a) 驚き → 信念 =====================
+\node[img] (st) at (1.6,4.85) {\includegraphics[width=1.9cm]{figures/overview/ov_start.png}};
+\node[ovcap, above=1mm of st] {\ovt{start view, hypotheses $g$}{始まりの視界と仮説 $g$}\\ \ovt{(orange: moved, $g_3$)}{（橙: 動かされた $g_3$）}};
+\node[learned, minimum width=2.3cm, minimum height=1.15cm] (wm) at (3.98,4.85) {\ovt{World model}{世界モデル}\\[-1pt] {\scriptsize \ovt{predicts features}{特徴の変化を}}\\[-2pt] {\scriptsize \ovt{2 steps ahead}{2 ステップ先まで予測}}};
+\node[img] (sur) at (6.35,4.85) {\includegraphics[width=1.9cm]{figures/overview/ov_surprise.png}};
+\node[ovcap, above=1mm of sur] {\ovt{surprise $Z(c)$ while looking}{見ている間の驚き $Z(c)$}};
+\node[inner sep=0pt] (bel) at (9.9,4.65) {\includegraphics[width=2.75cm]{figures/overview/ov_belief.pdf}};
+\node[ovcap, align=left, anchor=south west, font=\tiny] (leg) at ([xshift=4mm,yshift=-1mm]bel.north west) {\textcolor[HTML]{B0B0B0}{\rule{4pt}{4pt}} \ovt{before look ($t$=10)}{見る前（$t$=10）}\\ \textcolor[HTML]{FF9F0A}{\rule{4pt}{4pt}} \ovt{after look ($t$=50)}{見た後（$t$=50）}};
+\node[ovcap, anchor=south west] (bellab) at ([yshift=0.5mm]leg.north west) {\ovt{belief $q(g)$}{信念 $q(g)$}};
+\node[box, dashed, draw=black!50, text=black!70, font=\scriptsize] (spec) at (11.0,6.8) {\ovt{goal image or}{目標画像・指示文}\\[-1pt] \ovt{instruction (Sec.~\ref{sec:goalsrc})}{（任意、\ref{sec:goalsrc} 節）}};
+
+\draw[flow] (st.east) -- (wm.west);
+\draw[flow] (wm.east) -- (sur.west);
+\draw[flow] (sur.east) -- node[lbl, above]{$\ell_g$\\[-2pt](Eq.~\ref{eq:llr})} (8.55,4.85);
+\draw[flow, dashed] (spec.west) -| (bellab.north);   % 目標画像・指示文も同じ信念 q に入る
+
+% ===================== (c) 止まって見る =====================
+\node[img] (lkimg) at (14.05,4.85) {\includegraphics[width=1.9cm]{figures/overview/ov_plans_before.png}};
+\node[ovcap, above=1mm of lkimg] {\ovt{before look ($t$=10)}{見る前（$t$=10）}};
+\node[sel, text width=2.45cm, font=\scriptsize] (look) at (16.55,4.85) {\ovt{best plan (orange) heads to $g_1$, but}{最良の計画（橙）は $g_1$ へ。しかし}\\[1pt] $G_{\text{look}} = 0.48$\\ $< \min_z G = 1.26$\\[1pt] $\Rightarrow$ \ovt{stop and look}{止まって見る}};
+\draw[flow] (lkimg.west |- 0,5.3) -- (11.3,5.3);
+\node[lbl, anchor=south] at (11.97,5.33) {\ovt{hold still:}{止まって}\\[-2pt] \ovt{update $q$}{$q$ を更新}};
+\draw[flow] (11.3,4.3) -- (lkimg.west |- 0,4.3);
+\node[lbl, anchor=south] at (11.97,4.33) {\ovt{predict}{証拠を}\\[-2pt] \ovt{evidence}{予測}};
+
+% ===================== (b) 習慣の計画を EFE で選ぶ =====================
+\node[learned, minimum width=2.3cm, minimum height=1.15cm] (prior) at (1.35,1.3) {\ovt{Play prior}{play の事前分布}\\[-1pt] $p(z \mid o_t, s_t)$\\[-1pt] {\scriptsize \ovt{(the habit)}{（習慣）}}};
+\node[img] (plans) at (4.6,1.3) {\includegraphics[width=1.9cm]{figures/overview/ov_plans.png}};
+\node[ovcap, below=1mm of plans] {\ovt{candidate plans $\hat x_{1:W}(z)$}{計画の候補 $\hat x_{1:W}(z)$}};
+\node[sel, minimum width=4.5cm, minimum height=1.4cm, inner sep=4pt] (efe) at (8.6,1.3) {\ovt{Expected free energy}{期待自由エネルギー}\\[2pt] $G(z \mid q) = \text{risk}_q(z) - \lambda \log p(z)$\\[2pt] {\scriptsize \ovt{miss the target under $q$ \;+\; habit}{$q$ の下で対象を外す \;+\; 習慣}}};
+\node[img] (selimg) at (13.0,1.3) {\includegraphics[width=1.9cm]{figures/overview/ov_select.png}};
+\node[ovcap, below=1mm of selimg] {\ovt{selected $z^\star$ ($t$=50); $\star$ = $\pstar$}{選んだ $z^\star$（$t$=50）、$\star$ = $\pstar$}};
+\node[learned, minimum width=2.0cm, minimum height=1.15cm] (pol) at (16.3,1.3) {\ovt{Play policy}{play 方策}\\[-1pt] {\scriptsize (X-VLA)}\\[-1pt] {\scriptsize \ovt{runs 10 steps}{10 ステップ実行}}};
+
+\draw[flow] (prior.east) -- node[lbl, above]{\ovt{sample}{サンプル}} (plans.west);
+\draw[flow] (plans.east) -- (efe.west);
+\draw[flow] (efe.east) -- node[lbl, above]{$\arg\min$} (selimg.west);
+\draw[flow] (selimg.east) -- (pol.west);
+% 計画の推論（EFE の下の自己ループ、文字は右に）
+\draw[flow] ([xshift=4mm]efe.south) .. controls +(0.3,-0.7) and +(-0.3,-0.7) .. ([xshift=-4mm]efe.south);
+\node[lbl, anchor=north] at ([yshift=-6.2mm]efe.south) {\ovt{plan inference: refine $z$ toward $\pstar$}{計画の推論: $z$ を $\pstar$ へ修正}};
+% 信念 → リスク（(a) から (b) へまっすぐ下ろす）
+\draw[flow] (9.9,3.72) -- (9.9,1.3 |- efe.north);
+\node[lbl, anchor=east] at (9.85,3.58) {\ovt{risk under $q$ (Eq.~\ref{eq:efe_belief})}{$q$ の下でのリスク（式~\eqref{eq:efe_belief}）}};
+% 「見る」も候補の一つ（EFE から (c) へ）
+\draw[flow, densely dashed] (10.5,1.3 |- efe.north) -- (10.5,2.6) -- node[lbl, above, pos=0.62]{\ovt{candidate: look}{候補: 見る}} (16.55,2.6) -- (look.south);
+% 実行して選び直す
+\draw[flow] (pol.south) -- (16.3,-0.6) -- node[lbl, below, pos=0.35]{\ovt{new observation $o_{t+10}$: update $q$, re-select}{新しい観測 $o_{t+10}$ で $q$ を更新し、選び直す}} (1.35,-0.6) -- (prior.south);
+
+% ===================== 区画 =====================
+\begin{scope}[on background layer]
+  \draw[panel, fill=orange!3] (0,3.4) rectangle (12.55,7.3);
+  \draw[panel, fill=blue!2] (12.8,3.4) rectangle (18.0,7.3);
+  \draw[panel, fill=green!2] (0,-1.2) rectangle (18.0,3.0);
+\end{scope}
+\node[ptitle] at (0,7.3) {\ovt{(a) What moved? Surprise becomes a belief over targets}{(a) 何が動いたか: 驚きを対象物についての信念にする}};
+\node[ptitle] at (0,3.0) {\ovt{(b) Act: the habit proposes, expected free energy selects}{(b) 行動: 習慣が提案し、期待自由エネルギーが選ぶ}};
+\node[ptitle] at (12.8,7.3) {\ovt{(c) Seek information: stop and look}{(c) 情報を求める: 止まって見る}};
+\end{tikzpicture}

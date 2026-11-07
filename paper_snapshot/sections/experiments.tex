@@ -1,0 +1,389 @@
+\section{Experiments}
+\label{sec:exp}
+
+We ask seven questions.
+(Q1) Does surprise-driven selection make a habitual play policy act on the moved object, across scene families and training seeds?
+(Q2) Is world-model surprise a better goal locator than simpler or larger alternatives: pixel differences, a vision-language model, an instruction, or memory?
+(Q3) Which design choices matter: action conditioning, the habit term, the number of candidates, closed-loop re-selection?
+(Q4) How robust is the method to distractor motion, and does the play-derived object prior help?
+(Q5) When the event is small and gradual, do accumulating a belief, inferring the plan, and seeking information by looking help, and where does the benefit of looking come from?
+(Q6) When the goal is specified by a goal image or an instruction instead of an event, does the same method match a known target on the standard tasks, and does it remain robust when objects move?
+(Q7) Does the belief scale to more candidates, and does it transfer to a scene the play data do not contain?
+
+\subsection{Setup}
+\label{sec:setup}
+\textbf{Scenes.}
+All scenes are built on LIBERO \citep{liu2023libero} (Fig.~\ref{fig:qual}).
+\emph{Bowls} (LIBERO-Spatial, 10 layouts): two identical black bowls; the moved bowl must be placed on the plate.
+\emph{Groceries} (LIBERO-Object, 10 layouts): the task object and its nearest neighbor among seven visually distinct groceries; the moved one must be put into the basket.
+\emph{Distractor}: in the bowl scenes, a cookie box or a ramekin is moved by the same distance at the same time.
+\emph{Gradual}: in both scene families, the object is pushed by \SI{2}{cm} over 60 steps instead of \SI{8}{cm} at once (Sec.~\ref{sec:method}).
+
+\textbf{Play data.}
+The four LIBERO suites without instructions, plus, for each scene family, scripted demonstrations that carry the moved object and an equal number that carry the other one (bowls: 677/663, groceries: 750/757).
+The scripted demonstrations replay a human LIBERO demonstration whose grasp is retargeted to the selected object after the nudge; only physically valid episodes are kept (the carried object delivered, every other object displaced by less than \SI{1}{cm}).
+
+\textbf{Protocol.}
+For each layout we run 30 episodes (300 per condition and seed); episode $e$ moves object $e \bmod 2$ in a seeded random direction, so all conditions see identical events.
+The time of the push is known to all goal selection conditions, including the pixel and VLM baselines, which compare the frames before and after it; Sec.~\ref{sec:q5} removes this knowledge.
+For abrupt events, an episode is valid if the moved object moved at least \SI{4}{cm} and the other at most \SI{1}{cm} (281--298 valid episodes per scene family); for gradual events, all 300 episodes are used.
+We report success, \emph{wrong} (the other object delivered) and timeout (280 steps), and test paired differences with McNemar's exact test, pooling the paired episodes of all seeds when stated. Because pooling treats episodes from different training seeds as independent, we also give 95\% intervals of the paired difference from a hierarchical bootstrap that resamples the seeds and, within each, the episodes of each scene family (4000 resamples); with three seeds these intervals are coarse.
+Numbers are means $\pm$ standard deviations over three training seeds of the full pipeline (1234, 2, 3) unless marked otherwise.
+
+\textbf{Goal selection conditions.}
+All conditions use the same policy and the same $G$; they differ only in how the goal is obtained.
+\emph{Habit}: no selection (prior samples only).
+\emph{Oracle}: $\pstar$ is the true position of the moved object, i.e., point-goal steering with a known target \citep{wang2025itps}; it upper-bounds the selection mechanism.
+\emph{Pixel difference}: arg-max of the $14{\times}14$ mean absolute image difference of the third-person camera.
+\emph{VLM}: Qwen2.5-VL-7B \citep{bai2025qwen25vl} receives the two frames and returns the bounding box of the moved object; its center is back-projected.
+\emph{WM surprise} (check frame, Eq.~\ref{eq:efe}), \emph{WM + object prior} (Sec.~\ref{sec:objprior}), and the \emph{full} method (belief, plan inference and looking, Secs.~\ref{sec:belief}--\ref{sec:refine}): ours.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/qualitative.pdf}
+\caption{Qualitative episode on groceries (same event for both policies). (a,b) A person pushes the milk carton (red circle); the other candidate is the ketchup bottle. (c,d) WM surprise above mean$+1\sigma$ in the third-person and wrist views: the surprise concentrates on the pushed object. (e) Decoded trajectories of the 16 plan candidates (white), $\pstar$ (star) and the plan selected by $G$ (cyan). (f,g) The selected plan delivers the pushed object to the basket. (h) The habit, which ignores the event, delivers the other object.}
+\label{fig:qual}
+\end{figure}
+
+\subsection{Q1: Main results}
+
+\begin{table}[t]
+\centering
+\caption{Abrupt events. Success (mean $\pm$ std over 3 seeds) / wrong-object rate (mean), 281--298 valid episodes per seed and scene family. \emph{Random hypothesis}: the belief is replaced by a uniformly drawn object proposal.}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Bowls} & \multicolumn{2}{c}{Groceries} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Goal selection & succ.\,$\uparrow$ & wrong\,$\downarrow$ & succ.\,$\uparrow$ & wrong\,$\downarrow$ \\
+\midrule
+Habit (no selection) & $0.29 \pm 0.05$ & 0.40 & $0.33 \pm 0.02$ & 0.37 \\
+Random hypothesis & $0.30 \pm 0.07$ & 0.42 & $0.33 \pm 0.04$ & 0.38 \\
+Pixel difference & $0.41 \pm 0.09$ & 0.23 & $0.48 \pm 0.08$ & 0.11 \\
+VLM (Qwen2.5-VL-7B) & $0.36 \pm 0.07$ & 0.32 & $0.33 \pm 0.05$ & 0.34 \\
+WM surprise (ours) & $0.52 \pm 0.10$ & 0.14 & $0.52 \pm 0.09$ & 0.11 \\
+WM + object prior (ours) & $0.52 \pm 0.06$ & 0.15 & $0.57 \pm 0.07$ & 0.13 \\
+Full: belief + plan inference + look (ours) & $0.53 \pm 0.06$ & 0.14 & $0.59 \pm 0.08$ & 0.10 \\
+\midrule
+Oracle $\pstar$ & $0.56 \pm 0.07$ & 0.10 & $0.62 \pm 0.07$ & 0.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/main_results.pdf}
+\caption{Outcome breakdown (seed 1234). Selection converts most wrong-object deliveries of the habit into successes.}
+\label{fig:main}
+\end{figure}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:main} summarize the main comparison.
+Without selection the play policy delivers the wrong object in more than a third of the episodes, confirming that it has no preference between the two.
+WM-surprise selection cuts wrong deliveries by a factor of three and raises success from $0.29$ to $0.52$ on bowls and from $0.33$ to $0.52$ on groceries (pooled over seeds, $p{=}2{\times}10^{-32}$ and $3{\times}10^{-22}$; both scene families together $+0.22$, hierarchical 95\% interval $[0.15, 0.27]$), with a single policy for both scene families; the improvement is significant for every seed.
+The full method, designed for gradual events, loses nothing when the event is abrupt (against WM surprise: bowls $0.53$ vs.\ $0.52$, $p{=}0.48$; groceries $0.59$ vs.\ $0.52$, $p{=}5{\times}10^{-5}$): the belief is concentrated after the check frame, so the robot looks in only 11--15\% (bowls) and 2\% (groceries) of the episodes.
+It improves over WM surprise by $+0.04$ $[0.01, 0.08]$ and remains slightly below the oracle (pooled $0.56$ vs.\ $0.59$, $p{=}0.006$; $-0.03$ $[-0.06, -0.01]$).
+Choosing one of the same object proposals at random is no better than the habit ($0.31$ vs.\ $0.31$ pooled), so the gain comes from the evidence, not from steering toward proposals per se.
+
+\textbf{Closed-loop re-selection.}
+Fig.~\ref{fig:dyn} shows, for each re-selection, the fraction of selected plans that head to the moved object.
+From the first selection on, 0.80--0.87 of the selected plans head to the moved object, close to the oracle and far above the habit's 0.5; the decline at late indices reflects that only difficult episodes are still unsolved.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/selection_dynamics.pdf}
+\caption{Fraction of selected plans whose decoded trajectory heads to the moved object, per re-selection (seed 1234). Dashed: first-grasp accuracy of the habit.}
+\label{fig:dyn}
+\end{figure}
+
+\textbf{Motor skill bounds the benefit.}
+Before the grocery fine-tuning, the same selection reduced wrong deliveries on groceries from 0.28 to 0.07 ($p{=}6{\times}10^{-12}$) but raised success only from 0.22 to 0.27, because most failures were grasp and placement timeouts (Fig.~\ref{fig:distfail}b).
+Selection decides \emph{which} object; it cannot fix \emph{how} it is handled.
+The remaining gap to the oracle comes mostly from episodes where the goal is correct but the first grasp is not (seed 1234: first-grasp accuracy 0.83 vs.\ 0.93).
+
+\subsection{Q2: Comparison to pixels, VLMs, language and memory}
+\label{sec:q2}
+\textbf{Pixel difference.}
+Because the robot's own arm also changes the image, pixel differences are more often attracted by the arm or by shadows; WM surprise is more accurate (Fig.~\ref{fig:pstar}, left) and yields higher success on groceries ($0.52$ vs.\ $0.48$ over three seeds, pooled $p{=}0.02$) and on bowls ($0.52$ vs.\ $0.41$, pooled $p{=}3{\times}10^{-9}$).
+\textbf{VLM.}
+Qwen2.5-VL-7B goal selection reaches $0.36$ and $0.33$ success on bowls and groceries, with a third of the deliveries to the wrong object, versus $0.52$ and $0.52$ for WM surprise with the same policy (three seeds, pooled $p{=}4{\times}10^{-17}$ and $10^{-22}$).
+On bowls, with an earlier bowls-only policy, the VLM identifies the moved bowl in $0.64$--$0.66$ of the episodes across three prompting schemes (bounding box, side-by-side, set-of-mark), versus $0.94$ for WM surprise, and closed-loop success is $0.40$ vs.\ $0.57$ ($p{=}7{\times}10^{-7}$), consistent with reports that VLMs struggle with subtle changes between images \citep{kim2026subtlebench}.
+\textbf{Instruction.}
+A policy trained on the same bowl play data with the instruction ``pick up the bowl that was moved''/``\dots not moved'' in its unmasked language path reaches $0.66 \pm 0.02$ success (wrong $0.09$; three seeds, $0.68$ for seed 1234) when the instruction is given at test time.
+The instruction must be given on the unmasked path: the play architecture masks it on its gated path, through which this policy reaches only $0.28$. Language therefore \emph{can} carry an event-defined goal when the training data contain instructions that name the event.
+The annotation is what carries the goal. A policy trained on the same data and the same LIBERO instructions, with only the event-naming instructions removed (the event demonstrations left unannotated), follows the original task instructions ($0.95$, $0.96$ and $0.79$ for the three seeds), but given ``pick up the bowl that was moved'' at test time it succeeds in only $0.25$ of the episodes (wrong $0.43$; three seeds pooled, 894 paired episodes), no better than its habit without any instruction ($0.24$, $p{=}0.64$). On this unannotated policy, with the language path unused, our full method reaches $0.47$ ($0.59$ / $0.45$ / $0.37$; wrong $0.20$; $261/64$ discordant pairs against the zero-shot instruction, $p{=}2{\times}10^{-29}$; against the habit $p{=}2{\times}10^{-36}$, better in every seed). It recovers about 55\% of the gap between the habit and the annotated instruction, which remains better ($0.66$, $p{=}2{\times}10^{-22}$).
+\textbf{Memory.}
+A policy that additionally receives the pre-event frame as an extra camera, with the instruction on its unmasked path, reaches $0.65$ (wrong $0.13$; seed 1234), no better than the same instruction without the frame ($0.68$, paired $p{=}0.39$). The pre-event frame therefore adds nothing once the instruction names the event.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/pstar_cdf.pdf}
+\caption{Cumulative distribution of the distance between $\pstar$ and the moved object. Left: groceries. Right: bowls with a simultaneously moved distractor.}
+\label{fig:pstar}
+\end{figure}
+
+\subsection{Q3: Ablations}
+
+\begin{table}[t]
+\centering
+\caption{Ablations of WM-surprise selection on abrupt events. Success (mean $\pm$ std over 3 seeds) / wrong (mean), and McNemar's $p$ against the default, pooled over seeds (894 / 843 paired episodes). Default: action-conditioned WMs, $\lambda{=}0.02$, $N{=}16$ candidates, re-selection every 10 steps.}
+\label{tab:ablation}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Bowls} & \multicolumn{2}{c}{Groceries} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Variant & succ.\,/\,wrong & $p$ & succ.\,/\,wrong & $p$ \\
+\midrule
+WM surprise (default) & $0.52 \pm 0.10$ / 0.14 & -- & $0.52 \pm 0.09$ / 0.11 & -- \\
+\quad WM without action conditioning & $0.51 \pm 0.10$ / 0.14 & 0.34 & $0.55 \pm 0.07$ / 0.10 & 0.002 \\
+\quad $\lambda = 0$ (risk only) & $0.54 \pm 0.09$ / 0.13 & 0.06 & $0.51 \pm 0.09$ / 0.11 & 0.27 \\
+\quad $\lambda = 0.2$ & $0.53 \pm 0.09$ / 0.13 & 0.38 & $0.52 \pm 0.02$ / 0.13 & 1 \\
+\quad $N = 4$ candidates & $0.51 \pm 0.09$ / 0.15 & 0.88 & $0.49 \pm 0.03$ / 0.16 & 0.07 \\
+\quad $N = 8$ candidates & $0.53 \pm 0.10$ / 0.13 & 0.58 & $0.50 \pm 0.05$ / 0.14 & 0.08 \\
+\quad $N = 32$ candidates & $0.53 \pm 0.10$ / 0.13 & 0.57 & $0.53 \pm 0.07$ / 0.11 & 0.48 \\
+\quad no re-selection (execute 30 steps) & $0.21 \pm 0.04$ / 0.30 & $10^{-48}$ & $0.19 \pm 0.03$ / 0.28 & $10^{-52}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:ablation} isolates the components over three seeds.
+Closed-loop re-selection is essential: executing a whole 30-step plan once collapses success to the habit level or below, because a single prior sample rarely reaches the goal and the selection cannot correct it.
+Fewer candidates tend to hurt on groceries, where the objects are spread more widely ($N{=}4$: $0.49$, $p{=}0.07$), and $N{=}32$ adds nothing over $N{=}16$.
+The habit weight is not critical for abrupt events, where all candidates are prior samples anyway ($\lambda{=}0$ and $0.2$ within $0.02$ of the default).
+Conditioning the WM on the commands does not help for abrupt \SI{8}{cm} displacements; on groceries an action-free WM is even slightly better ($0.55$ vs.\ $0.52$, $p{=}0.002$), presumably because the displacement dominates the change caused by the arm within the two-step prediction window and the action-free model is less distracted by the arm's own predicted motion.
+The same holds for gradual events (Sec.~\ref{sec:q5}).
+We therefore do not claim that action conditioning is what makes the goal usable; in our setting, self-caused change is discounted mainly by the precision fitted per camera and arm state, and by holding still to look.
+
+\subsection{Q4: Distractors and the object prior}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/distractor_failure.pdf}
+\caption{(a) Bowls with a distractor moved at the same time: success and $\pstar$ accuracy (seed 1234, an earlier bowls-only policy; the text reports three seeds of the current policy). (b) Outcome breakdown of WM surprise on groceries before and after the grocery fine-tuning.}
+\label{fig:distfail}
+\end{figure}
+
+When a distractor moves at the same time, surprise often peaks on it, and WM selection drops close to the habit level ($0.34 \pm 0.08$ vs.\ $0.29 \pm 0.06$, wrong 0.28 vs.\ 0.40; Fig.~\ref{fig:distfail}a).
+Gating surprise with the play-derived object prior raises success to $0.48 \pm 0.07$ (wrong 0.19; pooled over seeds $p{=}3{\times}10^{-16}$ against WM surprise), significant for every seed, without harming the distractor-free settings (bowls $0.52$ vs.\ $0.52$, $p{=}0.7$; groceries $0.57$ vs.\ $0.52$, $p{=}0.001$).
+The oracle reaches $0.58 \pm 0.09$; with the true object positions as proposals, $\pstar$ accuracy becomes $0.97$, so better proposals would close most of the remaining gap.
+
+\subsection{Q5: Gradual events: belief, plan inference and looking}
+\label{sec:q5}
+
+\begin{table}[t]
+\centering
+\caption{Gradual events (\SI{2}{cm} over 60 steps; 300 episodes per seed, all episodes). Success (mean $\pm$ std over 3 seeds) / wrong (mean), and the range over seeds of the fraction of episodes in which the robot looked. Rows below the full method remove or replace one component. $^\dagger$Two seeds (1234, 3). $^\ddagger$With the hand-set evidence model of App.~\ref{app:handset}.}
+\label{tab:gradual}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{3}{c}{Bowls} & \multicolumn{3}{c}{Groceries} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Goal selection & succ.\,$\uparrow$ & wrong\,$\downarrow$ & looked & succ.\,$\uparrow$ & wrong\,$\downarrow$ & looked \\
+\midrule
+Habit & $0.40 \pm 0.04$ & 0.41 & -- & $0.40 \pm 0.01$ & 0.39 & -- \\
+Random hypothesis$^\ddagger$ & $0.41 \pm 0.03$ & 0.43 & -- & $0.41 \pm 0.01$ & 0.40 & -- \\
+WM surprise, check frame & $0.43 \pm 0.04$ & 0.31 & -- & $0.37 \pm 0.01$ & 0.39 & -- \\
+Belief (Eq.~\ref{eq:efe_belief}) & $0.46 \pm 0.06$ & 0.35 & -- & $0.45 \pm 0.04$ & 0.34 & -- \\
+Belief + plan inference & $0.53 \pm 0.08$ & 0.28 & -- & $0.47 \pm 0.04$ & 0.34 & -- \\
+\quad + look, $\alpha{=}0$ & $0.57 \pm 0.10$ & 0.24 & 0.22--0.31 & $0.50 \pm 0.06$ & 0.24 & 0.36--0.55 \\
+\quad + look, $\alpha{=}1$ (full) & $\mathbf{0.60 \pm 0.11}$ & \textbf{0.19} & 0.60--0.72 & $0.48 \pm 0.06$ & \textbf{0.21} & 0.65--0.74 \\
+\midrule
+Full, $\lambda{=}0$ (no habit term) & $0.59 \pm 0.11$ & 0.20 & 0.58--0.69 & $0.47 \pm 0.05$ & 0.23 & 0.65--0.74 \\
+Full, no plan inference$^\dagger$ & $0.57$ & 0.25 & 0.58--0.72 & $0.47$ & 0.24 & 0.74 \\
+Full, hand-set evidence$^\ddagger$ & $0.62 \pm 0.10$ & 0.19 & 0.59--0.69 & $0.49 \pm 0.08$ & 0.22 & 0.64--0.74 \\
+Full, action-free WM$^\ddagger$ & $0.61 \pm 0.09$ & 0.20 & 0.60--0.69 & $0.48 \pm 0.09$ & 0.22 & 0.64--0.73 \\
+\midrule
+Oracle & $0.76 \pm 0.07$ & 0.06 & -- & $0.71 \pm 0.06$ & 0.06 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A \SI{2}{cm} push spread over \SI{6}{s} is a much harder event: at the check frame the object has barely moved, and most of the motion happens while the robot itself is moving.
+Table~\ref{tab:gradual} reports the results. The full method improves over the habit by $0.20$ on bowls and $0.08$ on groceries and closes about 55\% and 25\% of the gap to the oracle; Table~\ref{tab:pooled} gives the paired tests over the 1800 episodes (3 seeds $\times$ 2 scene families).
+
+\begin{table}[t]
+\centering
+\caption{Gradual events, paired comparisons against the full method, pooled over 3 seeds and both scene families (1800 episodes; $^\dagger$1200, two seeds). Success and wrong-object rate of A and of the full method, discordant pairs in success (full better / A better), McNemar's exact $p$ for success and for wrong deliveries, and the hierarchical bootstrap 95\% interval of the success difference (full $-$ A; $^\ast$over the 1500 or 1200 episodes available for all seeds). $^\ddagger$Hand-set evidence model of App.~\ref{app:handset}.}
+\label{tab:pooled}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+A & succ. A $\to$ full & discordant & $p$ & wrong A $\to$ full & $p$ & $\Delta$ succ. [95\%] \\
+\midrule
+Habit & $0.40 \to 0.54$ & 479 / 231 & $8{\times}10^{-21}$ & $0.40 \to 0.20$ & $2{\times}10^{-46}$ & $+0.14$ [$0.06$, $0.20$] \\
+WM surprise, check frame & $0.40 \to 0.54$ & 467 / 219 & $2{\times}10^{-21}$ & $0.35 \to 0.20$ & $3{\times}10^{-28}$ & $+0.14$ [$0.06$, $0.22$]$^\ast$ \\
+Random hypothesis$^\ddagger$ & $0.41 \to 0.54$ & 436 / 204 & $3{\times}10^{-20}$ & $0.42 \to 0.20$ & $4{\times}10^{-60}$ & -- \\
+Belief (no plan inference, no look) & $0.46 \to 0.54$ & 358 / 208 & $3{\times}10^{-10}$ & $0.35 \to 0.20$ & $8{\times}10^{-38}$ & $+0.07$ [$0.00$, $0.17$]$^\ast$ \\
+Belief + plan inference (no look) & $0.50 \to 0.54$ & 298 / 226 & $0.002$ & $0.31 \to 0.20$ & $10^{-25}$ & $+0.03$ [$-0.02$, $0.08$]$^\ast$ \\
++ look, $\alpha{=}0$ & $0.54 \to 0.54$ & 180 / 173 & $0.75$ & $0.24 \to 0.20$ & $4{\times}10^{-5}$ & $+0.00$ [$-0.02$, $0.03$] \\
+Full, $\lambda{=}0$ & $0.53 \to 0.54$ & 116 / 100 & $0.31$ & $0.21 \to 0.20$ & $0.07$ & $+0.01$ [$-0.01$, $0.03$] \\
+Full, no plan inference$^\dagger$ & $0.52 \to 0.59$ & 142 / 66 & $2{\times}10^{-7}$ & $0.24 \to 0.20$ & $2{\times}10^{-6}$ & $+0.06$ [$0.04$, $0.09$] \\
+Full, hand-set evidence$^\ddagger$ & $0.56 \to 0.54$ & 116 / 148 & $0.06$ & $0.21 \to 0.20$ & $0.77$ & $-0.02$ [$-0.04$, $0.01$] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Accumulating evidence.}
+A single check frame is not enough: WM surprise at the check frame barely improves over the habit, and on groceries it is even below it, because a premature commitment to the wrong object is worse than the habit's indifference.
+Accumulating the WM likelihood ratios of Eq.~\eqref{eq:llr} in the belief raises success from $0.40$ to $0.46$ (pooled $p{=}10^{-4}$), and inferring plans toward it raises it further to $0.50$ ($p{=}10^{-5}$), both without looking.
+Choosing among the same object proposals at random is no better than the habit, so the gain is due to the evidence.
+
+\textbf{Plan inference.}
+When the object has moved from its usual place, none of the 16 prior samples may reach it even when the belief is correct.
+Refining the best candidates by gradient descent on $G$ addresses this: without it, the full method drops from $0.59$ to $0.52$ (two seeds, $p{=}2{\times}10^{-7}$), and the wrong deliveries increase.
+Ten refinement steps reach the same success as thirty (App.~\ref{app:sens}).
+
+\textbf{Looking.}
+The look action is the component that most reduces wrong deliveries: removing it raises them from $0.20$ to $0.31$ ($p{=}10^{-25}$), in every seed and scene family, and lowers success from $0.54$ to $0.50$ ($p{=}0.002$; $+0.04$ $[0.01, 0.07]$).
+On groceries the gain in success is smaller than the reduction in wrong deliveries, because the time spent looking turns some deliveries into timeouts.
+The benefit comes from the evidence collected during the look, not from returning and waiting: when the robot looks exactly as before but the observations of the hold are not entered into the belief, success falls to $0.43$ and wrong deliveries rise to $0.29$ (1800 paired episodes, $p{=}10^{-24}$; $-0.11$ $[-0.15, -0.07]$).
+Because the belief then does not change, the robot looks a second time; limiting it to one look, so that it spends about as long looking as the full method (24--29 steps per episode), gives $0.47$ and $0.29$ ($-0.07$ $[-0.11, -0.03]$), slightly below not looking at all ($0.50$; $-0.03$ $[-0.06, -0.01]$).
+
+\textbf{Where the value of looking comes from.}
+In the fitted evidence model the moving wrist camera carries no evidence (Sec.~\ref{sec:look}), so the plans have no epistemic value and the information-gain term acts only through the look action: removing both the look and $\alpha$ gives exactly the same episodes as removing the look alone, in all 12 seed--scene--event combinations.
+Setting $\alpha{=}0$ keeps the expected value of the best plan after looking (the first term of Eq.~\eqref{eq:look}).
+The robot then still looks in 22--55\% of the episodes, when the uncertainty matters for the next decision, and reaches the same success as the full method ($0.536$ vs.\ $0.539$, $p{=}0.75$), but delivers the wrong object more often ($0.24$ vs.\ $0.20$, $p{=}4{\times}10^{-5}$).
+With $\alpha{=}1$ it looks in 60--74\% of the episodes; the additional looks do not raise success further, because the time they cost turns some deliveries into timeouts, but they replace wrong deliveries.
+The instrumental value of information thus accounts for the benefit of looking in success, and the epistemic term adds reliability: fewer wrong deliveries at the price of time.
+In an additional experiment, run after observing this trade-off, we raised the time limit from 280 to 400 steps. The epistemic term then tends to raise success as well: $0.54 \to 0.56$ against $\alpha{=}0$ (1800 paired episodes, $149/113$ discordant pairs, pooled $p{=}0.03$), better in four of the six seed--scene combinations and within $0.003$ in the other two, whereas $\alpha{=}0$ gains nothing from the extra time ($0.536 \to 0.538$); the hierarchical interval of the success difference, however, includes zero ($+0.02$ $[-0.00, 0.04]$), while the reduction in wrong deliveries does not ($0.25 \to 0.23$, $p{=}0.002$; $-0.02$ $[-0.04, -0.01]$).
+The two-step look-ahead in the instrumental term is not needed for this: valuing the look by the current best plan plus its information gain gives the same results (seed 1234, gradual events: bowls $0.63 \to 0.66$, $p{=}0.20$; groceries $0.50 \to 0.49$; wrong deliveries $0.17 \to 0.13$ on bowls).
+\textbf{What limits the epistemic term.}
+The information gain is predicted accurately: over the 1347 looks of the full method under gradual events (3 seeds), the predicted gain is $0.83$ nats and the realized entropy reduction $0.77$ nats (correlation $0.89$); a look raises the largest posterior probability from $0.57$ to $0.97$ and changes the believed target in $36\%$ of the looks.
+A look lasts 40 steps, although the posterior exceeds $0.9$ after a median of 14.
+Ending the look as soon as one more observation is not worth its time cost (the same expected free energy, re-evaluated at every observation) halves the looking time but lowers success (seed 1234, gradual events: bowls $0.63 \to 0.57$, $20/38$, $p{=}0.03$; groceries $0.51 \to 0.46$, $12/27$, $p{=}0.02$).
+The reason is not the belief.
+About a third of the failures of the full method ($14$--$15\%$ of all episodes, 3 seeds) follow the same pattern: the robot heads for the correct object, the belief stays on it ($q > 0.99$ in the episodes we logged), and once the hand is near it every plan that the prior and the plan inference produce leads to the other object, so the correct belief cannot be acted on; shorter looks reach this state earlier.
+Two changes to the plan selection do not remove these failures and lower success: measuring the risk at the end of the predicted trajectory instead of its closest approach (groceries $0.52 \to 0.42$ on half of the episodes), and a policy prior for continuing the previous plan (bowls $0.63 \to 0.60$, $p{=}0.29$; groceries $0.50 \to 0.40$, $p{=}2{\times}10^{-4}$), because the previous plan, decoded from the current state, also leads to the other object.
+Nor does a preference for the outcome of the grasp: adding to the risk a penalty on plans that are not predicted to close the gripper near the target leaves success unchanged (gradual events, seed 1234, 287 paired episodes: $0.58 \to 0.56$, $p{=}0.57$). Most wrong deliveries come from a belief that was wrong throughout; among the switches away from the target, the penalty removes those for which a candidate toward the target existed, but not those for which none did.
+The epistemic term thus corrects the belief as predicted; its contribution to success is bounded by the time it costs and by the motions the play policy can produce near the objects, which is a limit of the policy rather than of the selection.
+The habit term is negligible at $\lambda{=}0.02$ (Table~\ref{tab:pooled}); $\lambda{=}0.5$ increases wrong deliveries (App.~\ref{app:sens}), because the prior then pulls the plans back to the usual object positions.
+
+\textbf{Language under gradual events.}
+The annotated instruction of Sec.~\ref{sec:q2}, which beats our method on abrupt events ($0.66$ vs.\ $0.52$), does not transfer to gradual ones.
+Given ``pick up the bowl that was moved'' with 400 steps (our method has 280), the annotated policy reaches $0.40 \pm 0.04$ on gradual bowl events and delivers the wrong bowl in $0.42$ of the episodes, versus $0.60 \pm 0.11$ and $0.19$ for our method (3 seeds, 900 paired episodes, $330/143$ discordant pairs, $p{=}4{\times}10^{-18}$; our method is better in every seed).
+The instruction was grounded on demonstrations that start right after an abrupt push; when the object creeps while the robot moves, the policy cannot tell which bowl the instruction refers to, and it is no better than the habit ($0.40$). Accumulating evidence in the belief is what makes the goal robust to how the event unfolds. The comparison is not symmetric in one respect: the constants of our evidence model were fit on calibration episodes that include gradual events (Sec.~\ref{sec:belief}), whereas the annotated demonstrations contain only abrupt ones.
+
+\textbf{Evidence model and action conditioning.}
+The fitted likelihood ratio of Eq.~\eqref{eq:llr} replaces the hand-set constants of App.~\ref{app:handset} (evidence scale, threshold, standardization, end-effector gate and the detector rates of the look action) by $k$ and the per-camera precisions, fitted by maximum likelihood, at no significant cost ($0.54$ vs.\ $0.56$, $p{=}0.06$; wrong deliveries $0.20$ vs.\ $0.21$).
+As for abrupt events, an action-free WM performs as well as the action-conditioned one ($0.54$ vs.\ $0.56$ with the hand-set evidence model, $p{=}0.08$).
+In our scenes, self-caused change is discounted not by conditioning the prediction on the commands but by the precision fitted per camera and arm state, which removes the moving wrist camera altogether, and by holding still, which removes self-caused change altogether.
+Predicting the wrist view from the robot's own motion, by warping the previous wrist image to the current camera pose with its depth and the kinematics (an efference copy), gives the moving wrist camera a non-zero fitted precision (alone it ranks the moved object first in $69\%$ of the calibration episodes) and thereby epistemic value to the plans.
+It does not change success (gradual events, seed 1234: $0.57 \to 0.59$, $p{=}0.06$; abrupt events with unknown time and the comparison with the start described below: $0.48 \to 0.50$, $p{=}0.12$), but the robot now collects evidence while moving and looks less often (in $0.28$ instead of $0.42$ of the episodes on bowls, $0.43$ instead of $0.65$ on groceries).
+Success changes by at most $0.02$ for $\sigma_p$ between 3 and \SI{8}{cm} and for $c_{\text{look}}$ or $\alpha$ halved or doubled (App.~\ref{app:sens}).
+
+\textbf{Unknown event time.}
+All results so far give the robot the time of the push: the belief is created at the check frame and that frame is weighed with the still precision.
+Without this knowledge, the belief is created at the start of the episode and every frame is weighed by the actual arm state.
+For gradual events this changes nothing ($0.54 \to 0.56$, 1800 paired episodes, $+0.02$ $[-0.01, 0.04]$): their evidence is spread over many frames and is collected mainly while looking.
+For abrupt events, however, success falls from $0.56$ to $0.33$ (1737 paired valid episodes, $p{=}7{\times}10^{-65}$; $-0.24$ $[-0.28, -0.20]$), no better than the habit ($0.31$), and wrong deliveries rise from $0.12$ to $0.31$.
+The evidence of an abrupt event is confined to the frame in which it happens, which the robot, moving at that time, now weighs at the moving precision (zero for the wrist camera); looking afterwards does not recover it, because the object no longer moves.
+Treating the onset as a latent variable restores part of the loss: if the event started in frame $\tau$, that frame is weighed at the still precision, and marginalizing over a uniform prior on $\tau$ gives $\log q(g) = \sum_t \ell_g^{\text{mov}}(t) + \log \tfrac{1}{T}\sum_\tau \exp\big(\ell_g^{\text{still}}(\tau) - \ell_g^{\text{mov}}(\tau)\big)$ with the same fitted constants.
+This reaches $0.44$ on abrupt events (1737 paired valid episodes; $+0.11$ $[0.08, 0.15]$ over the unknown time, $+0.13$ $[0.09, 0.17]$ over the habit; wrong deliveries $0.18$), still below the known time ($-0.12$ $[-0.15, -0.09]$), and on gradual events it matches the known time ($0.54$, $+0.00$ $[-0.03, 0.03]$), slightly below the unknown time without it ($0.56$, $p{=}0.03$; $-0.02$ $[-0.04, 0.00]$).
+
+\textbf{Comparing with the start of the episode.}
+The two-step surprise of the WM registers change only between nearby frames, so once an abrupt event is over a look finds nothing that moves.
+A look, however, returns the arm to the start pose, from which the robot saw the scene at the beginning of the episode.
+Comparing the encoder features of the current views with those stored at the start shows what has changed since then, whenever it happened.
+We add this comparison as one observation per look, taken once the arm is back in the start pose.
+It is scored by Eq.~\eqref{eq:llr} with its own $k$ and per-camera precisions, fitted by maximum likelihood on the same calibration episodes; alone, it ranks the moved object first in $79\%$ of them.
+During a look it replaces the two-step evidence, and its discriminability replaces that of the still WM in the predicted value of the look (Sec.~\ref{sec:look}).
+With the time unknown, it raises success on abrupt events from $0.33$ to $0.45$ (3 seeds, 1737 paired valid episodes; $+0.13$ $[0.08, 0.17]$; wrong deliveries $0.31 \to 0.17$; $+0.15$ $[0.09, 0.20]$ over the habit), as much as marginalizing over the onset ($+0.02$ $[-0.01, 0.05]$).
+On gradual events it matches the known time ($0.54$ vs.\ $0.54$, 1800 paired episodes, $-0.00$ $[-0.04, 0.04]$), with fewer wrong deliveries ($0.17$ vs.\ $0.20$; $-0.03$ $[-0.06, -0.01]$).
+With a fixed event time the two are complementary: together they reach $0.50$ on abrupt events ($+0.06$ $[0.04, 0.09]$ over marginalization alone; wrong deliveries $0.15$), recovering three quarters of the loss, but the cost of marginalization on gradual events remains ($0.51$, $-0.05$ $[-0.07, -0.02]$ vs.\ the unknown time).
+Keeping the two-step evidence during the look, once the hand has stopped, removes this cost on gradual events ($0.58$ vs.\ $0.57$, seed 1234) but lowers success on abrupt ones ($0.48 \to 0.43$, $p{=}0.01$): in a static scene, the residual surprise of the held views, weighed at the still precision, accumulates on the wrong object.
+
+\textbf{Events at a random time.}
+So far the push happens at a fixed time, before the robot reaches an object.
+When it happens at a random time during execution (uniform over steps 8--40, while the robot moves toward an object, which it grasps at about step 45), knowing the time is no longer enough.
+With the known time, success falls to $0.28$ (3 seeds, 1729 paired valid episodes; habit $0.22$), and late pushes fail most: with seed 1234, success is $0.40$/$0.49$ (bowls/groceries) when the push comes before step 24 and $0.20$/$0.23$ after it.
+A late push often comes after the robot has committed to the other object, and the play policy has no motion that releases it to choose again.
+Without the time and with the comparison with the start, the robot looks before it commits, and success rises to $0.39$ ($+0.11$ $[0.04, 0.19]$; wrong deliveries $0.33 \to 0.18$), above the known time.
+Here marginalizing over the onset adds nothing (seed 1234: $0.35$ alone and $0.38$ combined, vs.\ $0.40$ with the comparison alone).
+Knowing when the event happens is thus a convenience of the fixed-time protocol rather than a requirement of the method; what the method needs is an observation that registers what has changed since the goal was set.
+
+\subsection{Q6: Specified goals}
+\label{sec:q6}
+
+\begin{table}[t]
+\centering
+\caption{Standard LIBERO tasks (no push), goal specified by a goal image or an instruction. Success (mean $\pm$ std over 3 seeds) / wrong (mean), 300 episodes per seed. $^\dagger$One seed (1234). The language-conditioned policy (three seeds) is trained on the bowl play data with the instructions and evaluated with the instruction on its unmasked language path. All rows use the hand-set evidence model (App.~\ref{app:handset}); with a specified goal, surprise does not enter $q$ and the look action is not used (Sec.~\ref{sec:goalsrc}), so the evidence model affects only the tracking of the hypotheses. $^\ddagger$Fraction of episodes in which the most probable hypothesis was the target (bowls / groceries).}
+\label{tab:taskgoal}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{Bowls} & \multicolumn{2}{c}{Groceries} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Goal & succ.\,$\uparrow$ & wrong\,$\downarrow$ & succ.\,$\uparrow$ & wrong\,$\downarrow$ & target$^\ddagger$ \\
+\midrule
+None (habit) & $0.45 \pm 0.02$ & 0.35 & $0.61 \pm 0.04$ & 0.19 & -- \\
+Goal image (ours) & $0.83 \pm 0.05$ & 0.05 & $0.87 \pm 0.05$ & 0.02 & 0.98 / 0.96 \\
+Instruction, VLM set-of-marks (ours) & $0.48 \pm 0.06$ & 0.37 & $0.72 \pm 0.05$ & 0.13 & 0.52 / 0.81 \\
+Known target (oracle) & $0.85 \pm 0.03$ & 0.04 & $0.89 \pm 0.03$ & 0.00 & 1 / 1 \\
+\midrule
+Language-conditioned policy & $0.94 \pm 0.03$ & 0.00 & -- & -- & -- \\
+Instruction, Qwen3-VL-8B set-of-marks, reasoning (ours) & $0.64 \pm 0.04$ & 0.23 & $0.74 \pm 0.03$ & 0.13 & 0.74 / 0.83 \\
+Instruction, VLM bounding box$^\dagger$ (ours) & $0.49$ & 0.36 & $0.75$ & 0.12 & 0.48 / 0.74 \\
+No goal, event evidence only$^\dagger$ (ours) & $0.54$ & 0.31 & $0.77$ & 0.13 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The play policy was never trained with goals, yet its behavior on the standard tasks is a question of goal selection only.
+Table~\ref{tab:taskgoal} shows that with a goal image the method comes within $0.02$ of the known target in every seed and scene family (pooled over 1800 paired episodes, $0.85$ vs.\ $0.87$; $669/90$ discordant pairs against the habit, $p{=}4{\times}10^{-110}$; $115/150$ against the oracle, $p{=}0.04$), and it selects the target object in 96--98\% of the episodes.
+The look action, which the robot used in 19--45\% of the episodes before we mixed the probability that the goal moves into its observation model (Sec.~\ref{sec:goalsrc}), is no longer used, which removed the timeouts it caused (groceries, seed 1234: $0.77 \to 0.92$).
+
+\textbf{Against a language-conditioned policy.}
+A policy trained on the bowl play data with the LIBERO instructions, given the instruction at test time, reaches $0.94 \pm 0.03$ on bowls (three seeds), where two identical bowls are distinguished only by spatial relations (``the black bowl between the plate and the ramekin'').
+This is above the language-free policy with a goal image ($0.83 \pm 0.05$; for seed 1234 with the same play data, $0.92$ vs.\ $0.84$, $p{=}0.002$) and even above the same policy with the known target ($0.85 \pm 0.03$; seed 1234 $0.86$, $p{=}0.015$): the gap is in motor skill, not in goal selection.
+In the play architecture the latent plan acts only through the gated path, which in our policies produces less reliable grasps than the unmasked path that the instruction uses; a stronger plan-conditioned path is the main lever for closing it.
+The gap is not caused by the image tokens that the gate masks: fine-tuning the policy for 5k further steps with no masking ($\rho{=}1$) lowers the success with the known target rather than raising it (seed 1234, abrupt events, valid episodes: bowls $0.61 \to 0.56$, $p{=}0.13$; groceries $0.69 \to 0.59$, $p{=}4{\times}10^{-4}$), and the full method follows ($0.53 \to 0.50$ and $0.68 \to 0.60$).
+
+\textbf{Instructions.}
+With an instruction, success is bounded by how often the VLM picks the target.
+On groceries, where the instruction names a visually distinct object, set-of-marks grounding identifies it in 81\% of the episodes and improves over the habit ($0.72$ vs.\ $0.61$, pooled $p{=}5{\times}10^{-7}$).
+On bowls, the 7B VLM resolves the spatial relations in only about half of the episodes, and success is not distinguishable from the habit ($0.48$ vs.\ $0.45$, $p{=}0.23$), far below the language-conditioned policy ($0.94$).
+Set-of-marks prompting improves the grounding over a bounding-box answer (seed 1234: $0.48 \to 0.59$ on bowls, $0.74 \to 0.84$ on groceries); asking the 7B VLM to reason before answering did not (30 episodes per scene family).
+A larger VLM that reasons before answering (Qwen3-VL-8B, 8-bit) identifies the bowl in 74\% of the episodes and raises bowl success to $0.64 \pm 0.04$ over 3 seeds, above the 7B VLM ($215/71$ discordant pairs, $p{=}5{\times}10^{-18}$) and the habit ($p{=}2{\times}10^{-16}$), but remains below the language-conditioned policy; on groceries it is not distinguishable from the 7B VLM ($0.74$ vs.\ $0.72$, $p{=}0.23$).
+Since the policy reaches the oracle whenever the target is identified, instruction following is limited by grounding, not by control, and should improve with the grounding model.
+Without any goal, the method uses event evidence only and does not fall below the habit.
+
+\begin{table}[t]
+\centering
+\caption{Goal image plus a gradual push (\SI{2}{cm} over 60 steps) of the other object or of the target, success (mean $\pm$ std over 3 seeds, 300 episodes each). ``Surprise as goal evidence'' adds the surprise likelihood ratio to $q$ as for event-defined goals; ours uses surprise only to track the hypotheses (Sec.~\ref{sec:goalsrc}). $^\dagger$One seed (1234).}
+\label{tab:goalpush}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Other object pushed} & \multicolumn{2}{c}{Target pushed} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & Bowls & Groceries & Bowls & Groceries \\
+\midrule
+Habit & $0.45 \pm 0.02$ & $0.58 \pm 0.02$ & $0.40 \pm 0.05$ & $0.39 \pm 0.02$ \\
+Surprise as goal evidence & $0.61 \pm 0.04$ & $0.79 \pm 0.06$ & $0.74^\dagger$ & $0.53^\dagger$ \\
+Ours & $\mathbf{0.83 \pm 0.04}$ & $\mathbf{0.82 \pm 0.09}$ & $\mathbf{0.72 \pm 0.10}$ & $\mathbf{0.53 \pm 0.03}$ \\
+Known target (oracle) & $0.86 \pm 0.04$ & $0.85 \pm 0.06$ & $0.71 \pm 0.06$ & $0.55 \pm 0.03$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Specified goals in a changing scene.}
+Table~\ref{tab:goalpush} combines a goal image with the gradual push of Q5.
+If surprise is treated as evidence about the goal, as it is for event-defined goals, pushing the other object pulls the belief toward it (target selected in $0.76$ of the bowl episodes with seed 1234) and success drops to $0.61$.
+Using surprise only for tracking improves over this in every seed (pooled $219/20$ discordant pairs on bowls, $p{=}2{\times}10^{-43}$; $57/29$ on groceries, $p{=}0.003$) and over the habit in all four settings ($p \le 10^{-12}$).
+When the target is pushed, it matches the known target ($p{=}0.59$ and $0.37$); when the other object is pushed, it stays within $0.03$ of it (pooled $p{=}0.05$ and $0.006$).
+When the target itself is pushed on groceries, even the oracle reaches only $0.55$: a moving grocery item is hard to grasp, and most failures are timeouts.
+
+\subsection{Q7: More candidates and an unseen scene}
+\label{sec:q7}
+\textbf{More candidates.}
+We increase the number of candidate objects on groceries from two to three and five (the target and the objects closest to it; the moved object cycles through the candidates; abrupt events, valid episodes, about 195 per seed and setting).
+With three candidates, the full method reaches $0.42 \pm 0.07$ against $0.25 \pm 0.02$ for the habit and $0.47 \pm 0.07$ for the known target, and its most probable hypothesis is the moved object in 78--81\% of the episodes (3 seeds).
+With five candidates, all conditions drop because the items are packed closely and grasping becomes harder (known target $0.26 \pm 0.04$); the full method reaches $0.24 \pm 0.03$, about twice the habit ($0.13$), and identifies the moved object in 63--64\% of the episodes (chance $0.20$).
+The belief thus scales to more hypotheses without retuning, and the method stays close to the known target.
+
+\textbf{Unseen scene.}
+In a LIBERO-90 kitchen scene with three black bowls that does not appear in the play data, the policy rarely completes the placement under any goal selection, so we report goal identification.
+With two or three candidate bowls, the most probable hypothesis after the event is the moved bowl in $0.51$ and $0.40$ of the episodes (3 seeds; chance $0.50$ and $0.33$), although the moved bowl is visible in 93--99\% of them, and replacing the fitted evidence model by the hand-set one (App.~\ref{app:handset}) gives the same $0.56$ (seed 1234, two bowls).
+The WM therefore does not localize the change in an unseen scene, and the method relies on a WM trained on the scene family it is deployed in (Sec.~\ref{sec:discussion}).

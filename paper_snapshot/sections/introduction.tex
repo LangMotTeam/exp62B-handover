@@ -1,0 +1,32 @@
+\section{Introduction}
+\label{sec:intro}
+
+Many everyday requests are defined not by what the scene should look like, but by \emph{what just happened}.
+A person nudges one of two identical bowls and expects the robot to put away ``the one I moved''; a colleague slides a tool forward to mean ``this one''.
+Such event-defined goals are hard to state in words and impossible to show with a goal image, yet humans resolve them effortlessly: an event that one did not cause is, by itself, a cue for where to act \citep{csibra2009pedagogy}.
+Current robot policies take their goals from instructions or goal images \citep{lynch2019playlmp,lynch2021mcil,zheng2025xvla}, and, as we show, a 7B vision-language model identifies the moved object in only about two thirds of the episodes, while a language-conditioned policy can do so only if its training data contain instructions that name the event (Sec.~\ref{sec:exp}).
+We ask whether the goal can instead be read from the robot's own predictions, without any annotation.
+
+The information needed is a change in the world that the robot did not cause, which is exactly what a predictive model of the robot's own actions signals as surprise.
+This is the computational principle behind the sense of agency: the brain predicts the sensory consequences of its own motor commands with forward models and attenuates them, so that what remains is attributed to the outside world \citep{wolpert1995internal,blakemore1998tickle,haggard2017agency}.
+Infants, in turn, look longer at and preferentially explore objects that violated their expectations \citep{baillargeon1985object,stahl2015unexpected}: surprise does not only flag errors, it selects what to engage with.
+In our scenes, it turns out, conditioning the prediction on the commands is not what separates self-caused from external change; what does is knowing which sensors are informative in which motor state, and holding still to look (Secs.~\ref{sec:belief}, \ref{sec:q5}).
+
+Learning from play \citep{lynch2019playlmp} gives a robot the other ingredient, a repertoire of habitual behaviors acquired without task labels; but a play policy has no notion of which of its behaviors is wanted.
+Following the active-inference view of action selection \citep{friston2015active,friston2017processtheory}, and the long-standing distinction between habitual and goal-directed control \citep{daw2005uncertainty,matsumoto2020glean}, we let a goal-directed process arbitrate among the habit's proposals by minimizing expected free energy: a risk term that measures how far predicted outcomes are from preferred outcomes, plus a term that keeps the agent close to its habits.
+
+We instantiate the preferred outcome as ``the end-effector reaches the source of surprise'', and we obtain everything else from components trained on unlabeled play: the habit is the prior of a latent-plan play policy, the predicted outcome is the trajectory decoded from each plan, and the surprise comes from a world model (WM) of the visual features.
+Nothing is trained with rewards, and no language enters the system.
+
+Events are not always abrupt.
+When an object is nudged by a few centimeters over several seconds while the robot is itself moving, one glance does not reveal which object moved, and the robot faces the classic trade-off of active inference between acting on its current belief and first resolving its uncertainty.
+We therefore let surprise accumulate into a belief over goal hypotheses, infer plans that reach the believed goal, and give the robot an action whose only effect is epistemic: stopping to look, which makes both cameras static so that a slow motion becomes visible.
+Whether to look is decided by the same objective, evaluated two steps ahead: the robot looks when it expects to act better afterwards.
+
+Our contributions are:
+\begin{itemize}
+\item \textbf{Method.} A language-free, reinforcement-learning-free method that selects and refines the plans of a play policy by expected free energy, with the play prior as habit and a preference defined by world-model surprise rather than by an externally given goal; for small, gradual events, a belief over goal hypotheses whose likelihood is the world model's own predictive distribution (two constants fit by maximum likelihood), and an epistemic action, stopping to look, chosen by its two-step expected free energy, which also compares the current view with the view at the start of the episode, so that the robot need not know when the event happened. A play-derived object prior \citep{borjadiaz2022vapo,mees2023hulcpp} makes the selection robust to distractor motion (Sec.~\ref{sec:method}).
+\item \textbf{Evaluation.} A controlled benchmark on two LIBERO scene families with balanced ``carry moved''/``carry other'' play, abrupt and gradual events, paired evaluation over three training seeds, and comparisons to pixel-difference, vision-language-model, language-instruction (with and without event-naming annotation) and memory baselines (Sec.~\ref{sec:exp}).
+\item \textbf{Goal sources.} Events, goal images and instructions (via set-of-marks VLM grounding) enter the same belief, so the same play policy comes close to a known target on the standard LIBERO tasks when given a goal image, and stays robust when objects move during execution (Secs.~\ref{sec:goalsrc}, \ref{sec:q6}).
+\item \textbf{Analysis.} Ablations of every term of the expected free energy and diagnostics of the failures: the look action is the component that matters; self-caused change is discounted by the precisions fitted per camera and arm state and by holding still, not by conditioning the world model on the commands; the information gain is predicted accurately, but its benefit is bounded by the time it costs and by the motions the play policy can produce near the objects; without the event time, the comparison with the start recovers most of the loss and, when events come at random times, outperforms knowing the time; and the world model does not transfer to an unseen scene (Secs.~\ref{sec:q5}, \ref{sec:q7}, \ref{sec:discussion}).
+\end{itemize}

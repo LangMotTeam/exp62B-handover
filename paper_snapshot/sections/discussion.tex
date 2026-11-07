@@ -1,0 +1,48 @@
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+\textbf{What the method does and does not do.}
+Surprise-driven selection turns a habitual play policy into one that acts on a change-defined goal, using only components learned from unlabeled play and without rewards.
+It does not improve the motor skill itself: the gap to the oracle and the remaining timeouts are dominated by grasping and placement.
+
+\textbf{Information seeking as planning over beliefs.}
+The look action has no effect on the world; it is chosen only because the two-step expected free energy predicts that the next plan will be better after it.
+This instrumental term carries the benefit of looking in success, and the explicit information-gain term of the standard expected free energy makes the robot look more often, which within 280 steps does not raise success further but replaces wrong deliveries by correct ones or timeouts, and tends to raise success when the time limit leaves room for the looks (Sec.~\ref{sec:q5}).
+We read this as support for the look-ahead formulation of active inference \citep{friston2021sophisticated}, in which epistemic behavior emerges from planning over future beliefs, with the epistemic term as a dial between reliability and time.
+What bounds the epistemic term is not the accuracy of its prediction but what the robot can do with a correct belief: a third of the failures occur with the belief on the right object, when near it no plan of the play policy leads there, and changes to the plan selection do not recover them (Sec.~\ref{sec:q5}). Extending the play data, or the plan space, to switching targets near objects is the step that would let more of the information be used.
+The informative observation had to be \emph{created}: while the arm moves, neither camera separates a slowly moving object from static ones reliably, and only holding still makes both cameras static long enough for a long-baseline comparison.
+It is this observation, not the pause, that helps: holding still without entering what is seen into the belief is no better than not looking.
+Plan-dependent sensing during motion, e.g., directing the wrist camera, has no value in our scenes with the WM evidence: the precision fitted to the moving wrist camera is zero, so the plans themselves carry no information gain and the epistemic term acts only through the look action. Predicting the wrist view from the robot's own motion gives that camera a non-zero precision and the plans epistemic value, which shortens the looking but does not raise success (Sec.~\ref{sec:q5}).
+The look is also where memory enters: the start pose to which it returns is the pose from which the scene was first seen, so comparing the two views registers a change however long ago it happened, which the two-step surprise cannot.
+
+\textbf{Distractors.}
+Surprise is goal-agnostic by construction.
+The object prior restricts it to places where the play data acted, which is effective but still imperfect ($\pstar$ accuracy 0.80 vs.\ $0.97$ with true object positions).
+
+\textbf{Implications for cognitive robotics.}
+Beyond the task, the results support four claims of predictive-processing accounts of cognition \citep{clark2013whatever,tani2016exploring} in an embodied, large-scale setting.
+First, separating what the robot caused from what it did not \citep{wolpert1995internal,blakemore1998tickle,lanillos2020selfother} did not, in our scenes, require predicting the sensory consequences of the commands: an action-free WM performs as well as an action-conditioned one, for abrupt and for gradual events.
+What the robot needs instead is to know which of its sensors are informative in which motor state, which the fitted precisions encode (the moving wrist camera is not), and to act on that knowledge, holding still to make the world the only source of change.
+Second, goals need not be given: a preference can be \emph{constructed} from the agent's own prediction error, so that an external event becomes an intention, a mechanism akin to infants' surprise-guided exploration \citep{stahl2015unexpected} and to the use of ostensive events in communication \citep{csibra2009pedagogy}.
+Third, habit and goal-directed control can be combined in a single objective \citep{daw2005uncertainty,matsumoto2020glean,han2024habits}, although in our system the habit acts mainly as the proposal distribution: the play prior supplies competent but undirected candidates and the goal-directed term only selects and refines within them, while the explicit habit term of the objective has no measurable effect at small weight and hurts at large weight.
+Fourth, perception and action are not separate stages: when the goal is uncertain, the robot chooses to sense before acting, by the same objective that selects its plans.
+Together, this suggests a developmental route \citep{asada2009cognitive} in which a robot first acquires a habitual repertoire through play and then becomes goal-directed by attending to what it fails to predict.
+
+\textbf{Language.}
+When the training data contain instructions that name the event (``the bowl that was moved''), a language-conditioned policy learns to act on it, and with the original task instructions it is more reliable than our goal-image selection on the bowl tasks.
+Without that annotation the same policy cannot act on the instruction (no better than its habit), whereas our method recovers most of the benefit without it (Sec.~\ref{sec:q2}); the remaining gap to language with the task instructions is in the motor skill of the plan-conditioned path rather than in goal selection (Sec.~\ref{sec:q6}).
+The annotation also ties the goal to how the event looked in the demonstrations: when the same push unfolds gradually, the annotated policy falls to the habit, while our method, which accumulates evidence, outperforms it by $0.20$ (Sec.~\ref{sec:q5}).
+
+\textbf{Scope.}
+All experiments are in simulation, with one displaced object and a fixed receptacle; most use two candidates, and up to five on groceries (Sec.~\ref{sec:q7}).
+The main results give the robot the time of the event. Without it, the method with the two-step surprise alone falls to the habit on abrupt events; comparing the look with the start of the episode recovers half of the loss on its own and three quarters together with marginalizing over the onset, and when the event comes at a random time it does better than knowing the time, which does not prevent the robot from committing before a late event (Sec.~\ref{sec:q5}). The comparison assumes that the robot can return to the pose from which it first saw the scene, and that nothing else in view changes in between.
+The WM must be trained on the scene family: in an unseen kitchen scene it does not localize the change, and goal identification is at chance (Sec.~\ref{sec:q7}).
+Where a goal must be specified on hardware, a clicked point on the camera image can replace the goal image; App.~\ref{app:point} combines a point-conditioned variant of the play policy with the same belief, which halves wrong deliveries on gradual events.
+Extending the preference to richer change-defined goals (``undo what was done'', ``bring what was handed over'') and evaluating on hardware are the natural next steps.
+
+\section{Conclusion}
+We showed that expected-free-energy selection with a world-model-surprise preference lets a language-free play policy act on the object that moved, across two scene families and three training seeds, without rewards, reinforcement learning or language.
+A play-derived object prior makes the selection robust to distractor motion.
+When the event is small and gradual, accumulating the world model's likelihood ratios in a belief, inferring the plan by gradient descent on the expected free energy, and an epistemic look action chosen by its two-step expected free energy together raise success from $0.40$ to $0.54$ and halve wrong deliveries; the look action is the component that matters, through the evidence it collects, and its epistemic term trades time for fewer wrong deliveries.
+The same belief takes goal images, with which the play policy comes close to a known target, and grounded instructions, whose benefit is bounded by the VLM's grounding; it keeps an event-defined goal where an instruction annotated for abrupt events fails.
+The time of the event need not be known: comparing the look with the view at the start of the episode lets the robot find the moved object after the fact, and makes it more reliable than knowing the time when events come at random times. The main limit is the motor repertoire of the play policy, which bounds both the selection and the value of information: the robot cannot release an object it has committed to, and near the objects some correct beliefs cannot be acted on.

@@ -1,0 +1,32 @@
+\section{関連研究}
+\label{sec:related}
+
+\textbf{play からの学習。}
+Play-LMP \citep{lynch2019playlmp} は、区切られていない遠隔操作データから潜在計画空間を学習する。そこでは、将来の状態に基づく計画の事後分布と、現在の観測と目標画像に条件付けられた計画の事前分布を用いる。
+後続研究は、プレイデータに言語でラベルを付け直したり \citep{lynch2021mcil,mees2022calvin,mees2022hulc}、目標条件付きオフライン RL を加えたり \citep{rosetebeas2022tacorl}、behavior transformer によって多峰的なプレイデータをモデル化したりしている \citep{cui2023playtopolicy,lee2024vqbet}。MimicPlay \citep{wang2023mimicplay} は人間のプレイデータの動画から計画を立てる。
+これらはいずれも、目標画像、指示文、または報酬によって計画を選択する。
+我々はプレイデータ方策を目標なし・言語なしのまま保ち、観測された出来事によって設定される目標を用いて、その事前分布からのサンプルの中から選択する。
+
+\textbf{生成的方策のテスト時の誘導。}
+事前学習済み方策から複数の候補をサンプリングし、外部のスコアによって 1 つを選ぶことは確立された手法である。価値関数 \citep{nakamoto2024vgps}、世界モデルのロールアウトに対する VLM 検証器 \citep{wu2025forewarn,kwok2025robomonkey}、世界モデルによる目標照合 \citep{qi2025gpc,du2025dynaguide} などがある。
+形式上最も近いのは ITPS \citep{wang2025itps} であり、人間が指示した点に向けて $L_2$ 目的関数で拡散方策のサンプリングを誘導する。これは既知の目標に対する我々の Eq.~\eqref{eq:efe} のリスク項に一致する。
+我々は選択の仕組みを新規であるとは主張しない。我々の貢献は、目標点を世界モデルの驚きから\emph{自動的に}得ることで、目標を誰も指定する必要をなくしたこと、そして習慣項を期待自由エネルギーの一部として解釈したことにある。
+
+\textbf{能動的推論、習慣と目標。}
+能動的推論は期待自由エネルギーを最小化する方策を選択する \citep{friston2015active,friston2017processtheory,millidge2021whence}。ロボティクスについては \citet{lanillos2021aifsurvey} を参照されたい。
+GLean \citep{matsumoto2020glean} と Han et al. \citep{han2024habits} は習慣的な事前分布と目標指向的な推論を組み合わせており、近年のロボットシステムは、学習した階層的世界モデル \citep{fujii2025hierarchicalaif} や拡散方策の候補 \citep{yokozawa2025aifdiffusion} にわたって期待自由エネルギーにより行動を選択する。
+これらの研究では、望ましい結果は外部から、典型的には目標の観測として与えられる。
+我々は選好をロボット自身の驚きから構成し、VLA 規模のプレイデータの事前分布を習慣として用いる。
+
+\textbf{知覚信号としての予測誤差。}
+予測誤差は、探索ボーナスとして \citep{pathak2017icm,sekar2020plan2explore,sancaktar2022ceeus}、自己が引き起こした変化と外部の変化を区別するために \citep{choi2019contingency,lanillos2020selfother}、直観物理の違反を検出するために \citep{garrido2025intuitivephysics}、そして実行の失敗を監視するために \citep{ward2026foundationalwm} 広く用いられている。
+PATCH \citep{zhou2026patch} は、我々と同様に、行動チャンク条件付き予測器のパッチ単位の残差のうちロボット自身の動きでは説明されないものを計算し、それを一時停止と回復に用いる。
+我々は同種の信号を、避けるべきリスクとしてではなく、行動すべき位置として扱う。
+
+\textbf{VLM と VLA における非言語的な目標と時間的推論。}
+目標は、物理的な相互作用 \citep{bajcsy2017phri}、ジェスチャやスケッチ \citep{lin2023giraf,sundaresan2024rtsketch} によって伝えることができ、また人間が引き起こした状態変化から推定することもできる \citep{liu2026eventdriven}。後者は前後のスナップショットと、あらかじめ定義されたプリミティブ上の VLM プランナを用いる。
+汎用 VLA \citep{brohan2023rt2,kim2024openvla,black2025pi0,zheng2025xvla} は単一フレームの指示文に従うものであり、VLM は画像間の微妙な変化の検出において依然として弱い \citep{kim2026subtlebench,zhou2025vlm4d}。記憶を拡張した VLA \citep{shi2026memoryvla,fang2025sam2act} は履歴を扱うが、依然として目標が明示されることを必要とする。
+我々の言語、VLM、記憶のベースライン（Sec.~\ref{sec:exp}）の結果は、これらの知見と整合する。
+
+\textbf{プレイデータからのアフォーダンス事前分布。}
+VAPO \citep{borjadiaz2022vapo} と HULC++ \citep{mees2023hulcpp} は、プレイデータにおけるグリッパを閉じる出来事から、どこで相互作用すべきかを学習する。我々の物体の事前分布は同じ考えに従うが、それを動作プランナの駆動ではなく、驚きのゲートに用いる。

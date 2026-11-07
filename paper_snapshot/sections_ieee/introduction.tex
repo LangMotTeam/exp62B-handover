@@ -1,0 +1,34 @@
+\section{Introduction}
+\label{sec:intro}
+
+Many everyday requests are defined not by what the scene should look like but by \emph{what just happened}.
+A person slides one of two identical bowls toward the robot and means ``this one''; a colleague nudges a tool to point it out.
+The current scene alone does not tell which object is meant: identifying it requires interpreting the preceding event. Even infants do so, because an unexpected event draws attention and exploration to where it happened \cite{stahl2015unexpected}.
+Robot policies, in contrast, take their goals from instructions or goal images \cite{lynch2019playlmp,lynch2021mcil,zheng2025xvla}.
+In our experiments, a 7B vision-language model (VLM) finds the moved object in only two thirds of the episodes, and a language-conditioned policy acts on ``the bowl that was moved'' only when it was trained with that instruction.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/qualitative.pdf}
+\caption{A person pushes the milk carton (red circle in b); nobody tells the robot which object to carry. (c,d) Surprise concentrates on it in both cameras. (e) The 16 plans of the play policy (white), the source of surprise $\pstar$ (star) and the plan selected by expected free energy (cyan). (f,g) The robot delivers the pushed object; (h) the habit delivers the other one.}
+\label{fig:teaser}
+\end{figure}
+
+What the robot needs to know is which change it did not cause, which is what a predictive model of its own experience signals as surprise: forward models in the brain predict the consequences of one's own movements and attribute the rest to the world \cite{wolpert1995internal,blakemore1998tickle}.
+Infants look longer at events that violate their expectations \cite{baillargeon1985object} and preferentially explore the objects involved \cite{stahl2015unexpected}; surprise does not merely flag an error, it selects what to engage with.
+We ask whether a robot can, in the same way, use its own surprise to decide which object to act on.
+We study this question in a deliberately narrow setting: the transport task and its destination are fixed, and the robot infers from the observed event only \emph{which} object to transport.
+
+We propose a method that does so by combining learning from play with active inference (Figs.~\ref{fig:teaser} and~\ref{fig:overview}).
+First, a play policy \cite{lynch2019playlmp}, trained on unlabeled demonstrations, supplies a repertoire of habitual plans that are competent but undirected.
+Second, world models of the robot's visual features predict how the view will change; where the prediction fails in a way that the robot's own motion does not explain, the surprise is accumulated into a belief over which object is the target.
+Third, following active inference \cite{friston2015active,friston2017processtheory} and the distinction between habitual and goal-directed control \cite{daw2005uncertainty,matsumoto2020glean}, a goal-directed process selects among the habit's plans by minimizing expected free energy (EFE), with the preferred outcome ``the hand reaches the object the belief points to''.
+The form of this preference is designed, but the object it refers to is inferred from the robot's own predictions.
+The point is that the target stays uncertain after the event: the belief, not a point estimate, enters the EFE, so that one objective decides both which plan to execute and whether to act now or first gather evidence.
+
+Events are not always abrupt, however.
+When an object creeps by \SI{2}{cm} while the robot itself is moving, the robot's own motion masks the change, and the robot must trade off acting on its current belief against first resolving its uncertainty.
+We give it an observation action, stopping to look, which leaves the objects unchanged, and let the same EFE, evaluated two steps ahead, decide when to take it.
+Separately, we change what evidence a look yields: because a look returns the arm to the pose from which the scene was first seen, comparing the held views with the start view also reveals earlier changes, so the robot need not know when the event occurred.
+
+Our contributions are (i) a formulation in which a belief over the target, accumulated from world-model surprise, enters one EFE that both selects the plans of a language-free play policy and decides whether to act or first stop and look (Sec.~\ref{sec:method}); (ii) start-view evidence for the look, which removes the need to know the time of the event (Sec.~\ref{sec:look}); and (iii) an evaluation on two LIBERO scene families against pixel-difference, VLM and language baselines and against simpler rules for when to look (Sec.~\ref{sec:exp}).

@@ -1,0 +1,75 @@
+\documentclass[conference]{IEEEtran}
+% IEEE 会議版の日本語版（2026-11-05 追加）。本文は sections_ieee_ja/ にあり、英語版 main_ieee.tex（sections_ieee/）と同じ内容に保つ。
+% Overleaf では pdfLaTeX のまま CJKutf8 で日本語を組む。手元の tectonic（XeTeX）では xeCJK を使う（下の \ifXeTeX）。
+% Overleaf で見るときは Menu → Main document を main_ieee_ja.tex に切り替える。
+\IEEEoverridecommandlockouts
+\usepackage{iftex}
+\ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]\fi   % 手元の tectonic（XeTeX）で Times の代わり。Overleaf の pdfLaTeX では使われない
+
+% 日本語：pdfLaTeX（Overleaf）は CJKutf8、XeTeX（手元の tectonic）は xeCJK。CJK 環境は XeTeX では何もしない
+\ifXeTeX
+  \usepackage{xeCJK}\setCJKmainfont{Noto Serif CJK JP}\setCJKsansfont{Noto Sans CJK JP}
+  \newenvironment{CJK}[2]{}{}
+\else
+  \usepackage{CJKutf8}
+\fi
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+
+\newcommand{\pstar}{p^{\star}}
+\newcommand{\sd}[1]{{\scriptsize\,$\pm$\,#1}}   % 表の標準偏差（小さい字で幅を詰める）
+\newcommand{\ovt}[2]{#2}   % 図 2（figures/overview_ieee.tex）の日本語の文字
+
+% 図表・見出しの日本語化
+\renewcommand{\figurename}{図}
+\renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\abstractname}{概要}
+\renewcommand{\IEEEkeywordsname}{キーワード}
+
+\begin{document}
+\begin{CJK}{UTF8}{min}
+
+\title{言語なし play 方策の\\目標としての世界モデルの驚き}
+%\title{何が動いたか？ 言語なし play 方策の\\目標としての世界モデルの驚き}
+
+% 投稿の規定に合わせて匿名にする場合は著者を伏せる。
+\author{
+Kanata Suzuki$^{1,2}$
+and Tetsuya Ogata$^{2}$
+\thanks{
+$^{1}$Kanata Suzuki：富士通株式会社 Physical AI 研究所（神奈川県 211-8588）。
+$^{2}$Kanata Suzuki、Tetsuya Ogata：早稲田大学（東京都 169-8050）。
+E-mail:{\tt\small suzuki.kanata@fujitsu.com}
+}
+}
+%\author{\IEEEauthorblockN{Anonymous Authors}
+%\IEEEauthorblockA{Affiliation withheld for review}}
+
+\maketitle
+
+\input{sections_ieee_ja/abstract}
+\input{sections_ieee_ja/introduction}
+\input{sections_ieee_ja/related}
+\input{sections_ieee_ja/method}
+\input{sections_ieee_ja/experiments}
+\input{sections_ieee_ja/discussion}
+
+\section*{謝辞}
+本研究は JST さきがけ（JPMJPR24T4）の支援を受けた。
+原稿の英文校正と要約に Claude（Anthropic）を用いた。研究のアイデア、実験データ、図、結果の生成には用いていない。
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{CJK}
+\end{document}

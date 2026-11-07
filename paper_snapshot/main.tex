@@ -1,0 +1,55 @@
+\documentclass[10pt]{article}
+% TMLR 投稿用（2026-10-22 に IROS / IEEEtran から移行）。投稿時は匿名（オプションなし）。
+% 採録後は [accepted]、arXiv などに出すときは [preprint] にする。
+\usepackage{tmlr}
+%\usepackage[preprint]{tmlr}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc}
+\usepackage{subcaption}
+
+% 下書き用の印（最終版では空にする）
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\prelim}[1]{\textcolor{blue}{#1}}   % 1 シードの暫定値。3 シードがそろったら差し替える
+
+\newcommand{\pstar}{p^{\star}}
+
+\title{What Moved? Selecting Language-Free Play Plans\\by World-Model Surprise}
+
+% 投稿版では著者は表示されない（匿名）。
+\author{\name \todo{Author} \email \todo{email} \\
+      \addr \todo{Affiliation}}
+
+\def\month{MM}
+\def\year{YYYY}
+\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
+\begin{document}
+
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/method}
+\input{sections/experiments}
+% 実機実験は行わない（2026-10-21 決定、シミュレータのみ）。ファイルは残す。
+% \input{sections/realrobot}
+\input{sections/discussion}
+
+\bibliography{refs}
+\bibliographystyle{tmlr}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
