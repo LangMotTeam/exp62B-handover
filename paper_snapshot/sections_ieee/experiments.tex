@@ -140,7 +140,7 @@ During the hold (Fig.~\ref{fig:look}), the belief settles on the moved object ev
 This benefit comes from the evidence, not from the pause: if the robot looks exactly as before but the held views are not entered into the belief, success falls to $0.43$ and the wrong-object rate rises to $0.29$.
 
 \textbf{When to look.}
-With our event times and look cost, choosing when to look by the EFE added nothing over simple rules.
+With our event times and look cost, choosing when to look by the EFE brought no additional gain in success over simple rules.
 Looking once at step 10, a time we chose after seeing when the push begins and when the EFE first looks, raises success on bowls from $0.60$ to $0.67$ and cuts the wrong-object rate from $0.19$ to $0.13$, and raises success slightly on groceries; looking whenever $\max_g q(g) < 0.9$ matches the fixed time on bowls and the EFE on groceries.
 The EFE looks less, $0.72$--$0.78$ times per episode; on the episodes that both it and the fixed look complete, it is 3--6 steps faster on average and about 30 where it skips the look.
 The rules differ from it only where it declines to look. On bowls, this happens in a third of the episodes, at a mean confidence of $0.72$ with the favored bowl right in 64\%, so looking is declined even at moderate confidence; when the belief is wrong, 71\% of these episodes end with the wrong bowl, against 13\% if the robot looks.

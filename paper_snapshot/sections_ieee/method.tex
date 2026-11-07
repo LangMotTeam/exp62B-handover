@@ -89,7 +89,7 @@ where $e$ is the evidence the look would produce and $q(\cdot \mid e)$ the resul
 We predict $e$ by Monte Carlo (128 samples) from the per-cell discriminability of moved and static objects, measured on the calibration episodes, and from the number of cells each hypothesis covers.
 $c_{\text{look}}{=}0.2$ charges for the time, and $\mathrm{IG}(q) = H[q] - \mathbb E_e H[q(\cdot\mid e)]$ is the expected information gain ($\alpha{=}1$).
 The robot looks if $G_{\text{look}} < \min_z G(z\mid q)$, at most twice per episode.
-The first term is the preposterior value of Bayesian decision theory: it is lower than the best current plan exactly when resolving the uncertainty is expected to enable a better plan, and with $\alpha{=}0$ the rule is a purely instrumental value-of-information criterion. As in sophisticated inference \cite{friston2021sophisticated}, plans are evaluated under beliefs updated by anticipated observations, and the EFE adds the information gain \cite{friston2015active}; Sec.~\ref{sec:gradual} compares this decision with simple rules.
+The first term updates the belief with each predicted observation and evaluates the best plan score then available; with $\alpha{=}0$, the rule is an observation criterion based on score improvement alone, without an explicit information-gain term. Evaluating plans under anticipated beliefs follows sophisticated inference \cite{friston2021sophisticated}, and the EFE adds the information gain \cite{friston2015active}; Sec.~\ref{sec:gradual} compares this decision with simple rules.
 
 \textbf{Evidence during a look.}
 We separate the action from the evidence it yields.

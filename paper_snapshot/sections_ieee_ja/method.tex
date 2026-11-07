@@ -88,7 +88,7 @@ G_{\text{look}} = \mathbb E_{g\sim q,\; e \sim p(e\mid g)}\Big[\min_z G\big(z \m
 $e$ は、較正エピソードで測ったセルごとの動いた物体と静止した物体の見分けやすさと、各仮説が覆うセルの数から、モンテカルロ（128 サンプル）で予測する。
 $c_{\text{look}}{=}0.2$ は時間のコスト、$\mathrm{IG}(q) = H[q] - \mathbb E_e H[q(\cdot\mid e)]$ は期待情報利得（$\alpha{=}1$）である。
 ロボットは $G_{\text{look}} < \min_z G(z\mid q)$ のときに見る。見るのは 1 エピソードにつき最大 2 回である。
-第 1 項はベイズ決定理論の事前事後分析（preposterior）による価値であり、現在の最良の計画より低くなるのは、不確かさを解消すればより良い計画が可能になると期待されるときに限られる。$\alpha{=}0$ ならこの規則は純粋に道具的な情報の価値の基準になる。sophisticated inference \cite{friston2021sophisticated} と同じく、計画は予期した観測で更新した信念の下で評価され、EFE は情報利得 \cite{friston2015active} を加える。\ref{sec:gradual} 節でこの判断を単純な規則と比べる。
+第 1 項は、予測した観測ごとに信念を更新し、その後に得られる最良の計画の評価を求める。$\alpha{=}0$ ならこの規則は、明示的な情報利得の項を含まない、評価の改善だけに基づく観測の基準になる。予期した信念の下で計画を評価するのは sophisticated inference \cite{friston2021sophisticated} にならい、EFE は情報利得 \cite{friston2015active} を加える。\ref{sec:gradual} 節でこの判断を単純な規則と比べる。
 
 \textbf{見ている間の証拠。}
 行動と、それが生む証拠を分けて扱う。
