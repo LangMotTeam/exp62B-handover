@@ -1,0 +1,39 @@
+# いつ見るかの対照（2026-11-07、査読対応）。完全な手法 = results c8 wm2_*（--look、EFE で判断）
+# sched = --look_sched 10（ステップ 10 で必ず 1 回）、thr = --look_thresh 0.9、drandsched = でたらめな時刻（--nudge_rand 8 40）・時刻不明・開始画面の証拠で --look_sched 10（相手は drandam）
+== 徐々の押し sp: 完全な手法 vs ステップ 10
+seed 1: A succ=0.633 wrong=0.167 looked=0.72 (n=300) | B succ=0.687 wrong=0.103 looked=1.00 (n=300) | 対 300
+seed 2: A succ=0.483 wrong=0.207 looked=0.60 (n=300) | B succ=0.583 wrong=0.107 looked=1.00 (n=300) | 対 300
+seed 3: A succ=0.693 wrong=0.207 looked=0.72 (n=300) | B succ=0.737 wrong=0.167 looked=1.00 (n=300) | 対 300
+A 0.603±0.108  B 0.669±0.078
+McNemar（シードをまとめる）: B だけ成功 112 / A だけ成功 53, p=5.08e-06
+== 徐々の押し sp: 完全な手法 vs 閾値
+seed 1: A succ=0.633 wrong=0.167 looked=0.72 (n=300) | B succ=0.673 wrong=0.123 looked=0.89 (n=300) | 対 300
+seed 2: A succ=0.483 wrong=0.207 looked=0.60 (n=300) | B succ=0.567 wrong=0.123 looked=0.89 (n=300) | 対 300
+seed 3: A succ=0.693 wrong=0.207 looked=0.72 (n=300) | B succ=0.740 wrong=0.187 looked=0.90 (n=300) | 対 300
+A 0.603±0.108  B 0.660±0.087
+McNemar（シードをまとめる）: B だけ成功 102 / A だけ成功 51, p=4.55e-05
+== 徐々の押し sp: ステップ 10 vs 閾値
+A 0.669±0.078  B 0.660±0.087
+McNemar（シードをまとめる）: B だけ成功 32 / A だけ成功 40, p=0.41
+== 徐々の押し ob: 完全な手法 vs ステップ 10
+seed 1: A succ=0.503 wrong=0.213 looked=0.74 (n=300) | B succ=0.510 wrong=0.227 looked=1.00 (n=300) | 対 300
+seed 2: A succ=0.410 wrong=0.217 looked=0.65 (n=300) | B succ=0.450 wrong=0.237 looked=1.00 (n=300) | 対 300
+seed 3: A succ=0.513 wrong=0.203 looked=0.74 (n=300) | B succ=0.537 wrong=0.227 looked=1.00 (n=300) | 対 300
+A 0.476±0.057  B 0.499±0.044
+McNemar（シードをまとめる）: B だけ成功 56 / A だけ成功 35, p=0.0354
+== 徐々の押し ob: 完全な手法 vs 閾値
+seed 1: A succ=0.503 wrong=0.213 looked=0.74 (n=300) | B succ=0.500 wrong=0.230 looked=0.74 (n=300) | 対 300
+seed 2: A succ=0.410 wrong=0.217 looked=0.65 (n=300) | B succ=0.410 wrong=0.220 looked=0.65 (n=300) | 対 300
+seed 3: A succ=0.513 wrong=0.203 looked=0.74 (n=300) | B succ=0.493 wrong=0.207 looked=0.74 (n=300) | 対 300
+A 0.476±0.057  B 0.468±0.050
+McNemar（シードをまとめる）: B だけ成功 34 / A だけ成功 41, p=0.489
+== 徐々の押し ob: ステップ 10 vs 閾値
+A 0.499±0.044  B 0.468±0.050
+McNemar（シードをまとめる）: B だけ成功 35 / A だけ成功 63, p=0.00609
+== でたらめな時刻（有効なエピソードのみ、valid: 押した物 >=4 cm かつ他方 <=1 cm）
+ bowls     EFE(drandam) 0.380±0.078 wrong 0.226 | step10(drandsched) 0.460±0.088 wrong 0.151 | McNemar EFE だけ 61 / step10 だけ 133 p=2.5e-07
+ groceries EFE 0.397±0.105 wrong 0.134 | step10 0.384±0.094 wrong 0.146 | McNemar 73 / 62 p=0.39
+ 押す時刻別（ボウル）: <=10 EFE 0.51 / step10 0.53, 11-25 0.42 / 0.47, 26-40 0.33 / 0.45 → 40 ステップの静止（10〜49）が押しの範囲 8〜40 を覆う
+== 完全な手法が見たか（徐々、3 シードまとめ）
+ bowls looked 611: full 0.65 / step10 0.64, nolook 289: full 0.51 (wrong 0.31) / step10 0.73 (wrong 0.10)
+ groceries looked 641: 0.52 / 0.54, nolook 259: 0.36 (wrong 0.41) / 0.40 (wrong 0.44)

@@ -8,14 +8,16 @@ Here the habit acts mainly as the proposal distribution; the explicit habit term
 
 \textbf{Self-motion and information seeking.}
 Separating self-caused from external change did not require the command-conditioned prediction of forward-model accounts \cite{wolpert1995internal,blakemore1998tickle}; it required knowing when each sensor is informative, and holding still so that the change caused by its own motion is suppressed; the informative observation had to be \emph{created}, which required a model of the robot's own perception.
+Its value lay in the observation itself, not in an optimal decision of when to make it, since simple rules that looked more often did as well or better.
+For a developing agent, the difficulty is then not valuing information but knowing how uncertain one is, and learning when to look means calibrating that uncertainty.
 
 \textbf{Relation to predictive-processing robotics.}
-Recurrent models infer latent intentions by minimizing prediction error \cite{tani2016exploring,matsumoto2020glean,ohata2020agency}; our system instead splits the work among a play policy, separately trained world models and the EFE, so that the target can come from an event, a goal image or an instruction without retraining, at the cost that the robot can only choose among motions that the habit already produces.
+Recurrent models infer latent intentions by minimizing prediction error \cite{tani2016exploring,matsumoto2020glean,ohata2020agency}; our system instead splits the work among a play policy, world models and the EFE, so that the target can come from an event, a goal image or an instruction without retraining, but the robot is limited to the habit's motions.
 
 \textbf{Limitations.}
 All experiments are in simulation, with one displaced object. The task and the receptacle are fixed and only the target object is inferred, and the form of the preference, ``reach the source of surprise'', is designed; richer change-defined goals such as ``undo what was done'' would need a richer outcome model.
-The look is hand-designed, and the WM must be trained on the scene family.
+The look is hand-designed, its timing by the EFE is no better than simple rules, and the WM must be trained on the scene family.
 
 \section{Conclusion}
 We proposed a method by which a language-free play policy acts on the object a person moved, without rewards, reinforcement learning or language: expected free energy selects the policy's plans with a preference whose target is inferred from world-model surprise.
-For slow events, accumulating that surprise into a belief and deciding by the same objective to stop and look halves the wrong-object rate, and start-view evidence removes the need to know the event time.
+For slow events, accumulating that surprise into a belief and stopping to look halves the wrong-object rate, a benefit carried by the observation itself rather than by when it is made, and start-view evidence removes the need to know the event time.

@@ -3,7 +3,7 @@
 
 Many everyday requests are defined not by what the scene should look like but by \emph{what just happened}.
 A person slides one of two identical bowls toward the robot and means ``this one''; a colleague nudges a tool to point it out.
-The current scene alone does not tell which object is meant: identifying it requires interpreting the preceding event. Even infants do so, because an unexpected event draws attention and exploration to where it happened \cite{stahl2015unexpected}.
+The current scene alone does not tell which object is meant: identifying it requires interpreting the preceding event.
 Robot policies, in contrast, take their goals from instructions or goal images \cite{lynch2019playlmp,lynch2021mcil,zheng2025xvla}.
 In our experiments, a 7B vision-language model (VLM) finds the moved object in only two thirds of the episodes, and a language-conditioned policy acts on ``the bowl that was moved'' only when it was trained with that instruction.
 
@@ -24,11 +24,11 @@ First, a play policy \cite{lynch2019playlmp}, trained on unlabeled demonstration
 Second, world models of the robot's visual features predict how the view will change; where the prediction fails in a way that the robot's own motion does not explain, the surprise is accumulated into a belief over which object is the target.
 Third, following active inference \cite{friston2015active,friston2017processtheory} and the distinction between habitual and goal-directed control \cite{daw2005uncertainty,matsumoto2020glean}, a goal-directed process selects among the habit's plans by minimizing expected free energy (EFE), with the preferred outcome ``the hand reaches the object the belief points to''.
 The form of this preference is designed, but the object it refers to is inferred from the robot's own predictions.
-The point is that the target stays uncertain after the event: the belief, not a point estimate, enters the EFE, so that one objective decides both which plan to execute and whether to act now or first gather evidence.
+The point is that the target stays uncertain after the event: the belief, not a point estimate, enters the EFE, and the robot can resolve it by looking.
 
 Events are not always abrupt, however.
 When an object creeps by \SI{2}{cm} while the robot itself is moving, the robot's own motion masks the change, and the robot must trade off acting on its current belief against first resolving its uncertainty.
-We give it an observation action, stopping to look, which leaves the objects unchanged, and let the same EFE, evaluated two steps ahead, decide when to take it.
+We give it an observation action, stopping to look, which leaves the objects unchanged, and let the same EFE, evaluated two steps ahead, decide when to take it, which we compare with simple rules.
 Separately, we change what evidence a look yields: because a look returns the arm to the pose from which the scene was first seen, comparing the held views with the start view also reveals earlier changes, so the robot need not know when the event occurred.
 
-Our contributions are (i) a formulation in which a belief over the target, accumulated from world-model surprise, enters one EFE that both selects the plans of a language-free play policy and decides whether to act or first stop and look (Sec.~\ref{sec:method}); (ii) start-view evidence for the look, which removes the need to know the time of the event (Sec.~\ref{sec:look}); and (iii) an evaluation on two LIBERO scene families against pixel-difference, VLM and language baselines and against simpler rules for when to look (Sec.~\ref{sec:exp}).
+Our contributions are (i) a formulation in which a belief over the target, accumulated from world-model surprise, selects the plans of a language-free play policy through the EFE and is resolved by stopping to look (Sec.~\ref{sec:method}); (ii) start-view evidence for the look, which removes the need to know the time of the event (Sec.~\ref{sec:look}); and (iii) an evaluation on two LIBERO scene families against pixel-difference, VLM and language baselines, which shows that the benefit of looking lies in the observation itself: simple rules for when to look match or exceed the EFE decision (Sec.~\ref{sec:exp}).

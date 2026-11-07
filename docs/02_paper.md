@@ -6,7 +6,7 @@
   - ユーザは 8 ページまで使う意向です。
 - 正本: Overleaf `https://git.overleaf.com/6ad7e34bd72db1d3c7fa1238`。手元の clone は `~/overleaf_exp62B` です。
   - push の前に必ず pull する。
-  - 最新の commit は `43f5b5a`（図 2 の位置の微調整）。
+  - 最新の commit は `7a5badb`（いつ見るかの対照を入れ、主張を観測そのものの利点に移した）。
 - ファイル:
   - 英語版: `main_ieee.tex` + `sections_ieee/{abstract,introduction,related,method,experiments,discussion}.tex`
   - 日本語版: `main_ieee_ja.tex` + `sections_ieee_ja/`
@@ -71,7 +71,7 @@
 
 **査読 2**
 - ① 新規性: 「出来事からの信念で、動くか見るかを決めること」を中心に置いた。ベイズ決定（preposterior value）や情報価値との関係を書いた。
-- ② 単純な対照: ユーザは「閾値で見る」だけを選び、「特徴の差で選ぶ」は回さないと決めた。加えて、「決まった時刻に見る」も回す（`docs/06_todo.md`）。
+- ② 単純な対照: ユーザは「閾値で見る」だけを選び、「特徴の差で選ぶ」は回さないと決めた。「決まった時刻に見る」も回した。どちらも EFE と同等以上だったので、貢献 (i)(iii) と要旨・考察・結論を「利点は観測そのもの」に書き直した（`docs/06_todo.md`）。
 - ③ 主張を絞った。
 
 **表の修正**
