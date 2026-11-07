@@ -1,12 +1,12 @@
 # 論文の状態（2026-11-07）
 
-- 題: "World-Model Surprise as the Target of a Language-Free Play Policy"（日本語版:「言語なし play 方策の目標としての世界モデルの驚き」）
+- 題: "Target Selection from World-Model Surprise for a Language-Free Play Policy"（日本語版:「世界モデルの驚きによる言語なし play 方策の対象物選択」、11/07 に変更）
 - 投稿先: IEEE ICDL 2026
   - 規定: 参考文献込み 6 ページ。1 ページ 15,000 円で 2 ページまで追加でき、最大 8 ページ。single-blind。締切は 3〜4 月。
   - ユーザは 8 ページまで使う意向です。
 - 正本: Overleaf `https://git.overleaf.com/6ad7e34bd72db1d3c7fa1238`。手元の clone は `~/overleaf_exp62B` です。
   - push の前に必ず pull する。
-  - 最新の commit は `7a5badb`（いつ見るかの対照を入れ、主張を観測そのものの利点に移した）。
+  - 最新の commit は `1368630`（内部査読 3 への対応: 式 2 を EFE に基づく近似的な評価として導出、開始画面の証拠は経験的なスコア、いつ見るかの結論を条件に限定、過信の主張を較正の集計に置き換え、題の変更）。
 - ファイル:
   - 英語版: `main_ieee.tex` + `sections_ieee/{abstract,introduction,related,method,experiments,discussion}.tex`
   - 日本語版: `main_ieee_ja.tex` + `sections_ieee_ja/`

@@ -1,0 +1,72 @@
+# 見る判断の時点の信念の較正（2026-11-07、GPU なし、既存の記録 c8 wm2_* と sched_*・thr_* から）。
+# 仮説を 2 つの候補物体のうち近い方へ割り当て（belief0 の位置と after、10 cm 以上離れたら対象外）、確信度 = max(q(動いた物), q(他方)) を正規化
+===== sp eps 900 moved obj has a hypothesis 0.98
+ final: q(moved)>q(other) in 0.907
+  first decision (step 10) n 900
+    conf [0.5,0.7): n=482 mean conf=0.592 correct=0.59 looked=0.59
+    conf [0.7,0.9): n=287 mean conf=0.782 correct=0.82 looked=0.70
+    conf [0.9,0.99): n=87 mean conf=0.946 correct=0.83 looked=0.49
+    conf [0.99,1.001): n=44 mean conf=0.998 correct=0.55 looked=0.34
+    conf>0.9 & looked=1: n=58 mean conf=0.951 correct=0.66
+    conf>0.9 & looked=0: n=73 mean conf=0.974 correct=0.79
+  all decisions n 5351
+    conf [0.5,0.7): n=890 mean conf=0.592 correct=0.62 looked=0.36
+    conf [0.7,0.9): n=717 mean conf=0.794 correct=0.87 looked=0.33
+    conf [0.9,0.99): n=512 mean conf=0.952 correct=0.90 looked=0.11
+    conf [0.99,1.001): n=3232 mean conf=1.000 correct=0.95 looked=0.01
+    conf>0.9 & looked=1: n=93 mean conf=0.958 correct=0.73
+    conf>0.9 & looked=0: n=3650 mean conf=0.994 correct=0.95
+  full: wrong 0.193; belief on wrong object at end in 0.32 of them | looks/ep 0.72 | steps 165, successful 137
+  sched: wrong 0.126; belief on wrong object at end in 0.36 of them | looks/ep 1.00 | steps 172, successful 143
+  thr: wrong 0.144; belief on wrong object at end in 0.44 of them | looks/ep 0.94 | steps 170, successful 140
+===== ob eps 900 moved obj has a hypothesis 0.8255555555555556
+ final: q(moved)>q(other) in 0.76
+  first decision (step 10) n 900
+    conf [0.5,0.7): n=362 mean conf=0.598 correct=0.52 looked=0.93
+    conf [0.7,0.9): n=224 mean conf=0.774 correct=0.63 looked=0.96
+    conf [0.9,0.99): n=14 mean conf=0.925 correct=0.71 looked=0.93
+    conf [0.99,1.001): n=300 mean conf=1.000 correct=0.48 looked=0.12
+    conf>0.9 & looked=1: n=48 mean conf=0.981 correct=0.50
+    conf>0.9 & looked=0: n=265 mean conf=1.000 correct=0.48
+  all decisions n 7894
+    conf [0.5,0.7): n=410 mean conf=0.598 correct=0.51 looked=0.89
+    conf [0.7,0.9): n=246 mean conf=0.774 correct=0.64 looked=0.95
+    conf [0.9,0.99): n=137 mean conf=0.972 correct=0.72 looked=0.18
+    conf [0.99,1.001): n=7101 mean conf=1.000 correct=0.77 looked=0.01
+    conf>0.9 & looked=1: n=102 mean conf=0.985 correct=0.67
+    conf>0.9 & looked=0: n=7135 mean conf=1.000 correct=0.77
+  full: wrong 0.211; belief on wrong object at end in 0.82 of them | looks/ep 0.78 | steps 208, successful 179
+  sched: wrong 0.230; belief on wrong object at end in 0.79 of them | looks/ep 1.00 | steps 210, successful 183
+  thr: wrong 0.219; belief on wrong object at end in 0.80 of them | looks/ep 0.76 | steps 208, successful 178
+
+##### restricted to episodes where both candidate objects have a hypothesis
+== sp n 874
+  step-10 conf [0.5,0.7): n=482 mean conf=0.592 correct=0.59 looked=0.69
+  step-10 conf [0.7,0.9): n=287 mean conf=0.782 correct=0.82 looked=0.75
+  step-10 conf [0.9,0.99): n=87 mean conf=0.946 correct=0.83 looked=0.49
+  step-10 conf [0.99,1.001): n=18 mean conf=0.996 correct=0.89 looked=0.00
+  looked=True: n=591 step-10 conf 0.688 correct 0.72 | final belief correct 0.95 | full ok 0.66 wrong 0.13 | step10-look ok 0.65 wrong 0.13
+     of which conf>0.9: n=43 mean conf 0.933 correct 0.81
+  looked=False: n=283 step-10 conf 0.717 correct 0.64 | final belief correct 0.87 | full ok 0.51 wrong 0.31 | step10-look ok 0.73 wrong 0.10
+     of which conf>0.9: n=62 mean conf 0.969 correct 0.85
+== ob n 601
+  step-10 conf [0.5,0.7): n=362 mean conf=0.598 correct=0.52 looked=1.00
+  step-10 conf [0.7,0.9): n=224 mean conf=0.774 correct=0.63 looked=1.00
+  step-10 conf [0.9,0.99): n=14 mean conf=0.925 correct=0.71 looked=1.00
+  step-10 conf [0.99,1.001): n=1 mean conf=0.993 correct=1.00 looked=1.00
+  looked=True: n=601 step-10 conf 0.672 correct 0.57 | final belief correct 0.90 | full ok 0.54 wrong 0.11 | step10-look ok 0.56 wrong 0.12
+     of which conf>0.9: n=14 mean conf 0.932 correct 0.71
+  looked=False: n=0 step-10 conf nan correct nan | final belief correct nan | full ok nan wrong nan | step10-look ok nan wrong nan
+
+## 見送った回の内訳（ボウル、両方の物体に仮説がある回）
+skipped bowls, step-10 belief right: n=182 full ok 0.70 wrong 0.08 | step10-look ok 0.74 wrong 0.08 | mean G_look-G_best 0.80 eig 0.48
+skipped bowls, step-10 belief wrong: n=101 full ok 0.16 wrong 0.71 | step10-look ok 0.72 wrong 0.13 | mean G_look-G_best 1.38 eig 0.67
+
+## 仮説の有無と見たか（full / step10 / thr）
+sp ('both', 'looked') 591 full ok 0.66 wr 0.13 sched ok 0.65 wr 0.13 thr ok 0.66 wr 0.14
+sp ('both', 'skip') 283 full ok 0.51 wr 0.31 sched ok 0.73 wr 0.10 thr ok 0.69 wr 0.13
+sp ('missing', 'looked') 20 full ok 0.30 wr 0.40 sched ok 0.30 wr 0.50 thr ok 0.40 wr 0.50
+sp ('missing', 'skip') 6 full ok 0.50 wr 0.50 sched ok 0.50 wr 0.33 thr ok 0.33 wr 0.50
+ob ('both', 'looked') 601 full ok 0.54 wr 0.11 sched ok 0.56 wr 0.12 thr ok 0.53 wr 0.12
+ob ('missing', 'looked') 40 full ok 0.28 wr 0.45 sched ok 0.30 wr 0.42 thr ok 0.33 wr 0.40
+ob ('missing', 'skip') 259 full ok 0.36 wr 0.41 sched ok 0.40 wr 0.44 thr ok 0.35 wr 0.41

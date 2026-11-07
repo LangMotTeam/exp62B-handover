@@ -30,7 +30,7 @@ We keep the latent plans of Play-LMP, on a VLA, as the habit but never condition
 
 \textbf{Test-time steering of pretrained policies.}
 Choosing among candidates sampled from a frozen policy is well established: V-GPS~\cite{nakamoto2024vgps} ranks them with a learned value, GPC \cite{qi2025gpc} with a reward evaluated on outcomes predicted by a world model, and ITPS \cite{wang2025itps} steers a diffusion policy toward a point a human indicates.
-We use the same mechanism; what differs is the score, an EFE under a belief over targets inferred from surprise.
+We use the same mechanism with a different score, an EFE under a belief inferred from surprise.
 
 \textbf{Active inference in robotics.}
 Active inference selects actions that minimize EFE \cite{friston2015active,friston2017processtheory}; see \cite{lanillos2021aifsurvey} for robotics.

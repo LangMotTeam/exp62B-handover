@@ -18,7 +18,7 @@ At every re-selection, the robot updates the belief, samples and refines candida
 A scene contains two candidate objects and possibly others.
 Shortly after the episode starts, a person (simulated) displaces one of them, either by \SI{8}{cm} at once (\emph{abrupt}) or by \SI{2}{cm} over \SI{6}{s} while the robot moves (\emph{gradual}).
 The robot must carry the moved object to a fixed receptacle.
-It receives neither an instruction nor a goal image: the pick-and-place task and the receptacle are fixed, and only the target object is defined by the event.
+It receives no instruction or goal image: the task and receptacle are fixed, and only the target object is defined by the event.
 
 \subsection{Habit: a language-free play policy}
 \label{sec:habit}
@@ -27,7 +27,7 @@ Three modules are trained jointly: a posterior encodes the next $W{=}30$ states 
 At test time, $z$ is drawn from the prior, the decoder only scores candidates, and the executed actions always come from X-VLA; the policy driven by prior samples alone is the \emph{habit}.
 Because the play data of each scene contain equally many demonstrations that carry the moved object and the other one, the habit chooses either with roughly equal probability; any improvement over it must come from goal selection.
 
-\subsection{Surprise and a belief over goals}
+\subsection{Surprise and a belief over targets}
 \label{sec:belief}
 To find what changed, the robot measures where its predictions of the view fail.
 Two world models (WMs), one for the wrist and one for the third-person camera, are 4-layer transformers on the frozen $14{\times}14{\times}1024$ features $x_t$ of the VLA's vision encoder.
@@ -64,8 +64,10 @@ G(z \mid q) = &-\log \sum_g q(g)\, e^{-\min_k \|\hat x_k(z) - p_g\|^2 / 2\sigma_
 \label{eq:efe_belief}
 \end{equation}
 a risk term plus a habit term ($\lambda{=}0.02$).
-This is the EFE of active inference \cite{friston2017processtheory} under three simplifications: the decoder predicts the outcome deterministically, so the risk is the negative log probability of the preferred outcome and the ambiguity term vanishes; the prior over plans plays the role of the habit; and plans carry no epistemic value, because the third-person evidence does not depend on the plan and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}).
-When $q$ is concentrated on the most probable hypothesis $\pstar$, the risk reduces to the closest approach of the trajectory to $\pstar$; while the evidence is ambiguous, every hypothesis contributes in proportion to its probability.
+We use Eq.~\eqref{eq:efe_belief} as an approximate plan score derived from the EFE of active inference \cite{friston2017processtheory}, not as the full EFE.
+If the preferred outcome is the belief-weighted mixture $\tilde p(x) \propto \sum_g q(g)\, e^{-\|x - p_g\|^2/2\sigma_p^2}$ and the decoder's closest approach is taken as a point prediction of the outcome, the risk, the negative log preference of the predicted outcome, is the first term up to a constant, unlike the expected squared distance under $q$.
+The prior over plans plays the role of the habit.
+As a modeling assumption, we give plans no epistemic value and assign it to the look alone (Sec.~\ref{sec:look}): plans barely change what the third-person camera sees, and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}).
 
 \textbf{Plan inference.}
 Because the prior proposes plans toward the object configurations seen in play, none of them may reach an object that has been displaced.
@@ -94,7 +96,7 @@ The first term is the preposterior value of Bayesian decision theory: it is lowe
 We separate the action from the evidence it yields.
 By default (\emph{two-step evidence}), $q$ is updated during the look by Eq.~\eqref{eq:llr} with the still precisions; this is the full method of Tables~\ref{tab:main} and~\ref{tab:gradual} and Fig.~\ref{fig:overview}, in which the event time is known.
 The two-step surprise, however, registers change only between nearby frames, so once an abrupt event is over, a look sees nothing move.
-As an alternative (\emph{start-view evidence}, Sec.~\ref{sec:time}), the robot compares the encoder features of the held views with those stored at the start of the episode: the squared difference summed over channels and divided by its median over the image replaces $Z(c)$ in Eq.~\eqref{eq:llr}, with its own $k$ and precisions fitted on the same calibration episodes.
+As an alternative (\emph{start-view evidence}, Sec.~\ref{sec:time}), the robot compares the encoder features of the held views with those stored at the start of the episode: the squared difference summed over channels and divided by its median over the image replaces $Z(c)$ in Eq.~\eqref{eq:llr}, with its own $k$ and precisions fitted on the same calibration episodes. This is an empirical evidence score of the same form, calibrated like the WM's, not a likelihood ratio derived from a predictive distribution.
 Because the look returns the arm to the start pose, this comparison shows what has changed since the start, whenever it happened, so the robot no longer needs to know when the event occurred.
 
 \subsection{Specified goals}

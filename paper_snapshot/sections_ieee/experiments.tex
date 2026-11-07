@@ -9,7 +9,7 @@ We ask whether selection by surprise makes the habit act on the moved object and
 \emph{Groceries} (LIBERO-Object, 10 layouts): two of seven distinct groceries; the moved one goes into the basket.
 
 \textbf{Play data.}
-The play data are the four LIBERO suites without instructions plus, for each scene family, about 700 scripted demonstrations that carry the moved object and as many carrying the other.
+The play data are the four LIBERO suites without instructions plus, for each scene family, about 700 scripted demonstrations each carrying the moved or the other object.
 
 \textbf{Protocol.}
 We run 30 episodes per layout, i.e., 300 per condition, seed and scene family, and all conditions see identical events.
@@ -140,11 +140,13 @@ During the hold (Fig.~\ref{fig:look}), the belief settles on the moved object ev
 This benefit comes from the evidence, not from the pause: if the robot looks exactly as before but the held views are not entered into the belief, success falls to $0.43$ and the wrong-object rate rises to $0.29$.
 
 \textbf{When to look.}
-The benefit lies in the observation, not in the decision when to make it.
+With our event times and look cost, choosing when to look by the EFE added nothing over simple rules.
 Looking once at step 10, a time we chose after seeing when the push begins and when the EFE first looks, raises success on bowls from $0.60$ to $0.67$ and cuts the wrong-object rate from $0.19$ to $0.13$, and raises success slightly on groceries; looking whenever $\max_g q(g) < 0.9$ matches the fixed time on bowls and the EFE on groceries.
-Both rules differ from the EFE only in the episodes in which it decides not to look: its belief is then confident but often wrong, and on bowls 31\% of these episodes end with the wrong object, against 10\% when the robot looks anyway.
-Deciding by the value of information alone, $\alpha{=}0$, the robot looks even less and delivers the wrong object more often.
-The two-step EFE thus values looking in the right direction but too little, because the belief it relies on is overconfident.
+The EFE looks less, $0.72$--$0.78$ times per episode, but its successful episodes are only 4--6 steps shorter.
+The rules differ from it only where it declines to look. On bowls, this happens in a third of the episodes, at a mean confidence of $0.72$ with the favored bowl right in 64\%, near calibration; when it is wrong, 71\% of these episodes end with the wrong bowl, against 13\% if the robot looks.
+On groceries, it declines only when the object prior misses one of the objects, so that the belief collapses onto the other and looking does not help either.
+With $\alpha{=}0$ it looks even less (Table~\ref{tab:gradual}).
+The shortfall thus lies less in calibration than in how the two-step EFE weighs a look against acting at moderate confidence, possibly because it scores the next plan as if a later re-selection could correct it, though a grasp commits.
 
 \textbf{Language under gradual events.}
 The annotated language policy, best on abrupt events, falls here to its habit level even with 400 steps: its instruction was grounded on abrupt pushes.
@@ -170,13 +172,12 @@ Success is then bounded by the motions the play policy can produce near the obje
 Fig.~\ref{fig:time} removes the knowledge of when the push happened, which so far let the frame right after it be weighed with the still precision.
 Nothing changes for gradual events, whose evidence is collected mainly while looking.
 On abrupt events, however, success falls from $0.56$ to $0.33$, the level of the habit, because the only informative frame is seen while the arm moves and a later look sees nothing move.
-Treating the onset as a latent variable and marginalizing over it recovers $0.44$.
-Start-view evidence during the look recovers as much on its own, reaching $0.45$ and cutting the wrong-object rate from $0.31$ to $0.17$, and reaches $0.50$ together with the marginalization.
+Marginalizing over the onset as a latent variable recovers $0.44$, and start-view evidence alone $0.45$, cutting the wrong-object rate from $0.31$ to $0.17$; together they reach $0.50$.
 When the push comes at a random time between steps 8 and 40, while the robot grasps at about step 45, even knowing the time is no longer enough.
 Success with the known time is only $0.28$, against $0.22$ for the habit, because a late push often arrives after the robot has committed to the other object.
 With start-view evidence and without the time, the robot looks before it commits: success rises to $0.39$, $0.11$ above the known time and $0.17$ above the habit, and the wrong-object rate falls from $0.33$ to $0.18$.
 A look at step 10 with the same evidence does even better, $0.42$, because its 40-step hold spans the whole range of push times; whether deciding when to look pays off when events can come at any time remains open.
-This comparison changes both the time and the evidence: what the method needs is not the time of the event but an observation that registers what has changed since the goal was set.
+This comparison changes both the time and the evidence: the method needs not the event time but an observation of what has changed since the goal was set.
 
 \subsection{Specified goals and scaling}
 \label{sec:goals}
