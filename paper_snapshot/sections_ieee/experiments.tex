@@ -129,7 +129,7 @@ Slow events thus call for accumulated, actively collected evidence.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/belief_look.pdf}
+\includegraphics[width=0.95\linewidth]{figures/belief_look.pdf}
 \caption{Belief in the moved object around the first look (gradual events, full method, 3 seeds; median and interquartile range). Shaded: the look (return and hold).}
 \label{fig:look}
 \end{figure}
@@ -146,10 +146,10 @@ The EFE looks less, $0.72$--$0.78$ times per episode; on the episodes that both 
 The rules differ from it only where it declines to look. On bowls, this happens in a third of the episodes, at a mean confidence of $0.72$ with the favored bowl right in 64\%, so looking is declined even at moderate confidence; when the belief is wrong, 71\% of these episodes end with the wrong bowl, against 13\% if the robot looks.
 On groceries, it declines only when the object prior misses one of the objects, so that the belief collapses onto the other and looking does not help either.
 With $\alpha{=}0$ it looks even less (Table~\ref{tab:gradual}).
-Rather than extreme overconfidence, this suggests that the proximity-based score and the short look-ahead may underrepresent the cost of committing to the wrong object.
+Rather than extreme overconfidence, this suggests that the proximity-based score and the short look-ahead may underrate the cost of committing to the wrong object.
 
 \textbf{Language under gradual events.}
-The annotated language policy falls here to its habit level: its instruction was grounded on abrupt pushes.
+The annotated language policy falls to its habit level, its instruction grounded on abrupt pushes.
 
 \subsection{Self-caused change and failures}
 \label{sec:fail}
@@ -162,7 +162,7 @@ Success is then bounded by the motions the play policy can produce near the obje
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/event_time.pdf}
+\includegraphics[width=0.95\linewidth]{figures/event_time.pdf}
 \caption{Success without the event time (3 seeds, both scene families).}
 \label{fig:time}
 \end{figure}
@@ -185,12 +185,12 @@ Because the belief does not depend on where the evidence comes from, the same ro
 On the standard LIBERO tasks without a push, a goal image brings the play policy, which was never trained with goals, within $0.02$ of the oracle, and the target is selected in 96--98\% of the episodes.
 With an instruction, success is bounded by how well the VLM grounds it.
 It raises success over the habit from $0.61$ to $0.72$ on groceries, but on bowls, which differ only in their spatial relations, the 7B VLM picks the right bowl in only about half of the episodes; a language-conditioned policy reaches $0.94$ there, above our policy with the oracle, so that gap lies in motor skill.
-A goal from any source is thus followed as well as the source localizes it.
+A goal from any source is followed as well as the source localizes it.
 
 \textbf{Specified goals in a changing scene.}
 Table~\ref{tab:goalpush} combines a goal image with a gradual push.
 Treating surprise as evidence about the goal lets a push of the other object pull the belief toward it (bowls $0.61$); using it only to track the hypotheses stays within $0.03$ of the oracle, and when the target is pushed both uses perform alike.
-Surprise is thus evidence about the goal only when the event defines it; otherwise it tracks where the objects went.
+Surprise is thus goal evidence only when the event defines the goal; otherwise it tracks the objects.
 
 \begin{table}[t]
 \centering

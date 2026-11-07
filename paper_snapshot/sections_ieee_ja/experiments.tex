@@ -129,7 +129,7 @@ WM の驚き、1 フレーム & $0.43$ & 0.31 & -- & $0.37$ & 0.39 & -- \\
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/belief_look.pdf}
+\includegraphics[width=0.95\linewidth]{figures/belief_look.pdf}
 \caption{最初の見る行動の前後での、動いた物体への信念（緩やかな出来事、完全な手法、3 シード。中央値と四分位範囲）。網掛け：見る行動（戻って静止する）。}
 \label{fig:look}
 \end{figure}
@@ -161,7 +161,7 @@ $\alpha{=}0$ ではさらに見なくなる（表~\ref{tab:gradual}）。
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/event_time.pdf}
+\includegraphics[width=0.95\linewidth]{figures/event_time.pdf}
 \caption{出来事の時刻を知らない場合の成功率（3 シード、両シーン群）。}
 \label{fig:time}
 \end{figure}
@@ -192,7 +192,7 @@ $\alpha{=}0$ ではさらに見なくなる（表~\ref{tab:gradual}）。
 
 \begin{table}[t]
 \centering
-\caption{目標画像に、もう一方の物体か目標の緩やかな押しを加えた場合の成功率（平均 $\pm$ 標準偏差、3 シード）。「驚きを証拠に」は、出来事で定まる目標のときと同じく驚きの尤度比を $q$ に加える。本手法は驚きを仮説の追跡にだけ使う。}
+\caption{目標画像に、もう一方か目標の緩やかな押しを加えた場合の成功率（平均 $\pm$ 標準偏差、3 シード）。「驚きを証拠に」は、出来事で定まる目標のときと同じく驚きの尤度比を $q$ に加える。本手法は驚きを仮説の追跡にだけ使う。}
 \label{tab:goalpush}
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{lcccc}
@@ -211,7 +211,7 @@ $\alpha{=}0$ ではさらに見なくなる（表~\ref{tab:gradual}）。
 
 \begin{table}[t]
 \centering
-\caption{目標画像または指示文（VLM で接地）で目標を指定した標準の LIBERO タスク（押しなし）：成功率（平均 $\pm$ 標準偏差、3 シード）/ 取り違え率と、\emph{特定}：最も確からしい仮説 $\arg\max_g q(g)$ が目標だったエピソードの割合（\%）。}
+\caption{目標画像または指示文（VLM で接地）で目標を指定した標準の LIBERO タスク（押しなし）：成功率（平均 $\pm$ 標準偏差、3 シード）/ 取り違え率と、\emph{特定}：最も確からしい仮説 $\arg\max_g q(g)$ が目標だった回の割合（\%）。}
 \label{tab:taskgoal}
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{lcccc}

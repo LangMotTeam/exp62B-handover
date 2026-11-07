@@ -12,7 +12,7 @@ Our method has three parts with separate roles (Fig.~\ref{fig:overview}).
 The play policy, X-VLA conditioned on a latent plan $z$, generates the executed actions, and a trajectory decoder predicts the end-effector path of each candidate $z$ only to score it (Sec.~\ref{sec:habit}).
 World models predict the robot's visual features, and their surprise, read at object hypotheses proposed by an object prior, updates a belief over which object is the target (Sec.~\ref{sec:belief}).
 An EFE-based score rates the candidate plans under this belief and decides whether the robot should first stop and look (Sec.~\ref{sec:efe},~\ref{sec:look}).
-At every re-selection, the robot updates the belief, samples and refines candidate plans, compares the best plan with looking, and executes the plan for 10 steps or looks.
+At every re-selection, the robot updates the belief, samples and refines candidate plans, compares the best plan with looking, and runs the plan for 10 steps or looks.
 
 \subsection{Problem setting}
 A scene contains two candidate objects and possibly others.
@@ -66,7 +66,7 @@ G(z \mid q) = &-\log \sum_g q(g)\, e^{-\min_k \|\hat x_k(z) - p_g\|^2 / 2\sigma_
 a risk term plus a habit term ($\lambda{=}0.02$).
 With $s_g(z) = e^{-\min_k \|\hat x_k(z) - p_g\|^2 / 2\sigma_p^2}$, the fit of the trajectory's closest approach to target $g$, the first term is the negative log of the belief-weighted fit $\sum_g q(g) s_g(z)$, and the second regularizes toward the prior.
 This is an approximate plan score motivated by the EFE of active inference \cite{friston2017processtheory}, not the full EFE: the first term plays the role of the risk and, unlike an expected cost under $q$, favors plans that fit one likely target well; the prior plays the role of the habit.
-As a modeling assumption, we give plans no epistemic value and assign it to the look alone (Sec.~\ref{sec:look}): plans barely change what the third-person camera sees, and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}). Below, ``the EFE'' refers to this score and its two-step form.
+As a modeling assumption, we give plans no epistemic value and assign it to the look alone (Sec.~\ref{sec:look}): plans barely change what the third-person camera sees, and the fitted precision of the moving wrist camera is zero (Sec.~\ref{sec:belief}). Below, ``the EFE'' denotes this score.
 
 \textbf{Plan inference.}
 Because the prior proposes plans toward the object configurations seen in play, none of them may reach an object that has been displaced.
