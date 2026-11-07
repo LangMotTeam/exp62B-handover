@@ -1,0 +1,7 @@
+exec(open("seeds.py").read().split("comp(\"tunk")[0])
+comp("tunk_{s}_{sc}","amtons_{s}_{sc}","固定: 不明 → A+周辺化")
+comp("tons_{s}_{sc}","amtons_{s}_{sc}","固定: 周辺化 → A+周辺化")
+comp("amem2tu_{s}_{sc}","amtons_{s}_{sc}","固定: A → A+周辺化")
+comp("amtons_{s}_{sc}","wm2_{s}_{sc}","固定: A+周辺化 → 時刻既知")
+comp("drandam_{s}_{sc}","drandamton_{s}_{sc}","でたらめ: A → A+周辺化", seeds=("s1",))
+comp("drand_{s}_{sc}","drandamton_{s}_{sc}","でたらめ: 既知 → A+周辺化", seeds=("s1",), condA="belief_ig")

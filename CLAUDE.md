@@ -45,7 +45,7 @@
 - **コード**: eiplL の main。62B のスクリプトは `experiments/config/scripts/exp62B_*.py` です。
   - 評価の本体は `exp62B_efe.py`。信念は `exp62B_belief.py`、WM の学習は `exp62B_actwm.py`、証拠の較正は `exp62B_evfit.py`・`exp62B_memfit.py` です。
   - 学習の config は `experiments/config/2026101*_exp62B_*.py` です。
-  - 論文の表の集計・検定の記録は `experiments/config/results/exp62B_wm_base/paper_var/*.txt` にあります。
+  - 論文の数値と実験の対応は `docs/05_results_map.md` にあります。eiplL の `paper_var/*.txt` の大半は TMLR 初版の古い方策の数字なので、注意してください。
   - 経緯の詳細は `experiments/config/README.md` の「実験62B」節（7226 行目〜）にあります。とても長いので `grep` で読んでください。
   - eiplL の環境の注意は eiplL の `CLAUDE.md` にあります。`pip install -e .` をしない、torch は GPU に合わせる、など。
 - **パスの前提**: スクリプトは `~/work/outputs/...` の配置を前提にしています。WM・物の候補・ckpt の場所は `exp62B_efe.py` の 57〜68 行に書かれています。`tools/install_artifacts.sh` がこの配置を作ります。

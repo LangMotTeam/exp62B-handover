@@ -80,9 +80,10 @@ python tools/paired.py pair 'results/raw/server_copies/c8/wm2_s*_sp_creep' '~/wo
   - 成功率は `ok/n`、違う物の率は `wrong/n`。
   - シード平均 ± 標準偏差（ddof=1）。
   - 検定は、同じ（シード, 課題, エピソード）の対で数えた McNemar を 3 シードまとめて行う（二項検定）。
-- 表ごとの集計の記録は、eiplL の `experiments/config/results/exp62B_wm_base/paper_var/*.txt` にあります。
-  - 例: `creep_look_rf.txt`、`seeds_tests.txt`、`task_goal_seeds.txt`、`vlm_tests.txt`
-- `tools/as_run/ttab.py`・`mc.py` は、元の PC で使っていた使い捨ての集計です（パスは元の PC の scratchpad 前提）。
+- `paper_var/*.txt`（eiplL）の大半は、TMLR 初版の古い方策（play_both）の数字です。IEEE 版で使えるのは `task_goal*.txt`・`vlm_tests.txt`・`creep_look_rf.txt` だけです。
+- IEEE 版の数値は、生の記録から eiplL の `scripts/exp62B_paper_stats.py`（`valid()`・`alias()`）・`exp62B_paper_ci.py` で計算し直せます。表ごとの対応は `docs/05_results_map.md` を見てください。
+- 急な押しは、有効なエピソードだけを数えます。有効とは、押した物が 4 cm 以上動き、もう一方が 1 cm 以下だったものです（ボウル 298 本・食料品 281 本）。徐々の押しは 300 本すべてを数えます。
+- `tools/as_run/ttab.py`・`ptab.py`・`mc.py`、`results/collect/` の `hci*.py`・`ana*.py` は、元の PC で使っていた使い捨ての集計です（パスは元の PC の scratchpad 前提）。
 
 ## 計算機（元の PC から見た ssh 名、2026-11-07）
 

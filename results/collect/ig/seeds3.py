@@ -1,0 +1,8 @@
+exec(open("seeds.py").read().split("comp(\"tunk")[0])
+comp("drand_{s}_{sc}","drandam_{s}_{sc}","でたらめ: 既知 → 不明+A", condA="belief_ig", condB="belief_ig")
+comp("drand_{s}_{sc}","drand_{s}_{sc}","でたらめ: 習慣 → 既知", seeds=("s1",), condA="habit", condB="belief_ig")
+comp("drandton_{s}_{sc}","drandam_{s}_{sc}","でたらめ: 周辺化 → 不明+A", seeds=("s1",))
+comp("drandtu_{s}_{sc}","drandton_{s}_{sc}","でたらめ: 不明 → 周辺化", seeds=("s1",))
+comp("drand_{s}_{sc}","drandton_{s}_{sc}","でたらめ: 既知 → 周辺化", seeds=("s1",), condA="belief_ig")
+comp("amem2tu_{s}_{sc}","amtons_{s}_{sc}","固定: A → A+周辺化", seeds=("s1",))
+comp("tons_{s}_{sc}","amtons_{s}_{sc}","固定: 周辺化 → A+周辺化", seeds=("s1",))

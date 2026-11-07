@@ -50,6 +50,7 @@ eiplL の実験 62B（テーマ B）の研究を、別の PC で続けるため�
 | `docs/06_todo.md` | 残っている作業 |
 | `docs/pip_freeze_local.txt` | 動いている venv（Python 3.12、torch 2.8.0+cu128）のパッケージ一覧 |
 | `artifacts/` | WM（8 個 × 32 MB）・物の候補・証拠の較正 JSON・方策の ckpt の付属ファイル・重みの md5 |
+| `results/collect/` | サーバごとの結果をまとめた collect（`ci`・`ig`）と、それを集計したスクリプト |
 | `results/raw/` | 生の評価結果（`efe.jsonl.gz`）。`local_b62dev/` は手元の PC の分、`server_copies/cN/` はサーバから写した分 |
 | `tools/` | `runjobs.sh`（評価の並列実行）・`run_full_method.sh`・`paired.py`（集計と McNemar）・`ieee_build.sh`・`install_artifacts.sh`、`as_run/`（実際に使った起動スクリプト） |
 | `claude_memory/` | 元の PC の Claude のメモリのうち、62B に関わるもの |
